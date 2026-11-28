@@ -4,117 +4,92 @@ import Boton from '../atoms/Boton'
 import Icono from '../atoms/Icono'
 import CampoFormulario from '../molecules/CampoFormulario'
 import { useSesion } from '../../context/SesionContext'
+import { mensajeError } from '../../api/errores'
 import { correoPermitido, DOMINIOS_PERMITIDOS } from '../../utils/validaciones'
-import { rutValido } from '../../utils/rut'
 
 const inicial = {
-    nombres: '',
-    apellidos: '',
-    rut: '',
-    direccion: '',
-    sexo: '',
+    nombre: '',
     correo: '',
     password: '',
     confirmar: '',
 }
 
+// El backend exige mínimo 6 caracteres; el máximo de 72 es el límite de BCrypt.
 function validar(v) {
     const errores = {}
-    if (!v.nombres.trim()) errores.nombres = 'Los nombres son obligatorios.'
-    if (!v.apellidos.trim()) errores.apellidos = 'Los apellidos son obligatorios.'
-    if (!v.rut.trim()) errores.rut = 'El RUT es obligatorio.'
-    else if (!rutValido(v.rut)) errores.rut = 'El RUT no es válido.'
-    if (!v.direccion.trim()) errores.direccion = 'La dirección es obligatoria.'
+    if (!v.nombre.trim()) errores.nombre = 'El nombre es obligatorio.'
     if (!correoPermitido(v.correo)) {
         errores.correo = `El correo es obligatorio y debe pertenecer a ${DOMINIOS_PERMITIDOS.join(', ')}.`
     }
-    const largo = v.password.trim().length
-    if (largo < 4 || largo > 10) errores.password = 'La contraseña debe tener entre 4 y 10 caracteres.'
+    if (v.password.length < 6 || v.password.length > 72) {
+        errores.password = 'La contraseña debe tener entre 6 y 72 caracteres.'
+    }
     if (v.confirmar !== v.password || v.confirmar === '') errores.confirmar = 'Las contraseñas no coinciden.'
     return errores
 }
 
-export default function FormRegistro() {
-    const { registrarUsuario } = useSesion()
+export default function FormRegistro({ onExito }) {
+    const { registrarse } = useSesion()
     const [valores, setValores] = useState(inicial)
     const [errores, setErrores] = useState({})
-    const [idCreado, setIdCreado] = useState(null)
+    const [errorGeneral, setErrorGeneral] = useState('')
+    const [enviando, setEnviando] = useState(false)
 
     const cambiar = (campo) => (e) => {
         setValores((v) => ({ ...v, [campo]: e.target.value }))
         setErrores((er) => ({ ...er, [campo]: undefined }))
-        setIdCreado(null)
+        setErrorGeneral('')
     }
 
-    const enviar = (e) => {
+    const enviar = async (e) => {
         e.preventDefault()
         const nuevos = validar(valores)
         setErrores(nuevos)
         if (Object.keys(nuevos).length > 0) return
 
-        const id = registrarUsuario(valores.correo.trim(), {
-            nombres: valores.nombres.trim(),
-            apellidos: valores.apellidos.trim(),
-            rut: valores.rut.trim(),
-            direccion: valores.direccion.trim(),
-            sexo: valores.sexo,
-            password: valores.password.trim(),
-        })
-
-        if (id === null) {
-            setErrores({ correo: 'Este correo electrónico ya se encuentra registrado.' })
+        setEnviando(true)
+        try {
+            // El backend responde con un token: el usuario queda con la sesión iniciada.
+            await registrarse({
+                nombre: valores.nombre.trim(),
+                email: valores.correo.trim(),
+                password: valores.password,
+            })
+        } catch (error) {
+            if (error.response?.status === 409) {
+                setErrores({ correo: 'Este correo electrónico ya se encuentra registrado.' })
+            } else {
+                setErrorGeneral(
+                    error.response?.status === 400
+                        ? 'Revisa los datos ingresados.'
+                        : mensajeError(error, 'No se pudo crear la cuenta.'),
+                )
+            }
+            setEnviando(false)
             return
         }
-        setIdCreado(id)
-        setValores(inicial)
+        onExito?.()
     }
 
     return (
         <>
-            {idCreado && (
-                <Alert variant="success">
-                    Cuenta creada correctamente. Tu ID de cliente es #{idCreado}. Ahora puedes iniciar sesión.
-                </Alert>
-            )}
+            {errorGeneral && <Alert variant="danger">{errorGeneral}</Alert>}
 
             <Form onSubmit={enviar} noValidate>
-                <Row>
-                    <Col md={6}>
-                        <CampoFormulario id="nombres" etiqueta="Nombres *" value={valores.nombres} onChange={cambiar('nombres')} error={errores.nombres} />
-                    </Col>
-                    <Col md={6}>
-                        <CampoFormulario id="apellidos" etiqueta="Apellidos *" value={valores.apellidos} onChange={cambiar('apellidos')} error={errores.apellidos} />
-                    </Col>
-                    <Col md={6}>
-                        <CampoFormulario id="rut" etiqueta="RUT *" placeholder="12.345.678-9" value={valores.rut} onChange={cambiar('rut')} error={errores.rut} />
-                    </Col>
-                    <Col md={6}>
-                        <Form.Group className="mb-3" controlId="sexo">
-                            <Form.Label className="fw-semibold">Sexo</Form.Label>
-                            <Form.Select value={valores.sexo} onChange={cambiar('sexo')}>
-                                <option value="">Prefiero no indicar</option>
-                                <option value="femenino">Femenino</option>
-                                <option value="masculino">Masculino</option>
-                                <option value="otro">Otro</option>
-                            </Form.Select>
-                        </Form.Group>
-                    </Col>
-                </Row>
-
                 <CampoFormulario
-                    id="direccion"
-                    etiqueta="Dirección *"
-                    as="textarea"
-                    rows={2}
-                    value={valores.direccion}
-                    onChange={cambiar('direccion')}
-                    error={errores.direccion}
+                    id="nombre"
+                    etiqueta="Nombre *"
+                    maxLength={100}
+                    value={valores.nombre}
+                    onChange={cambiar('nombre')}
+                    error={errores.nombre}
                 />
 
                 <CampoFormulario
                     id="registroCorreo"
                     etiqueta="Correo electrónico *"
                     type="email"
+                    maxLength={100}
                     placeholder="ejemplo@gmail.com"
                     value={valores.correo}
                     onChange={cambiar('correo')}
@@ -130,7 +105,7 @@ export default function FormRegistro() {
                     </Col>
                 </Row>
 
-                <Boton type="submit" variant="primary" className="w-100 py-2 fw-bold mt-2">
+                <Boton type="submit" variant="primary" className="w-100 py-2 fw-bold mt-2" disabled={enviando}>
                     <Icono nombre="user-plus" className="me-2" />
                     Crear cuenta
                 </Boton>

@@ -4,36 +4,20 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import Imagen from '../components/atoms/Imagen'
 import FormLogin from '../components/organisms/FormLogin'
 import FormRegistro from '../components/organisms/FormRegistro'
-import MenuAccesoRapido from '../components/organisms/MenuAccesoRapido'
-import { usuariosIniciales } from '../data/usuarios'
 
 const pestanas = [
     { clave: 'login', texto: 'Iniciar sesión' },
     { clave: 'registro', texto: 'Crear cuenta' },
 ]
 
-const opcionesAcceso = [
-    { rol: 'Cliente', correo: 'usuario@gmail.com', icono: 'user' },
-    { rol: 'Vendedor', correo: 'vendedor@duoc.cl', icono: 'store' },
-    { rol: 'Inventario', correo: 'inventario@duoc.cl', icono: 'boxes-stacked' },
-    { rol: 'Compras', correo: 'compras@duoc.cl', icono: 'truck-ramp-box' },
-    { rol: 'Admin', correo: 'admin@profesor.duoc.cl', icono: 'user-shield' },
-]
-
 export default function Login() {
     const [modo, setModo] = useState('login')
-    const [menuAbierto, setMenuAbierto] = useState(false)
-    const [autorrelleno, setAutorrelleno] = useState(null)
-    const [versionFormulario, setVersionFormulario] = useState(0)
     const navigate = useNavigate()
     const { state } = useLocation()
 
-    const elegirAcceso = (correo) => {
-        setAutorrelleno({ correo, password: usuariosIniciales[correo].password })
-        setVersionFormulario((v) => v + 1)
-        setModo('login')
-        setMenuAbierto(false)
-    }
+    // Tanto el login como el registro dejan la sesión iniciada:
+    // se vuelve a la página que se intentaba abrir (o al inicio).
+    const irAlDestino = () => navigate(state?.desde ?? '/', { replace: true })
 
     return (
         <div className="bg-light py-5">
@@ -46,8 +30,7 @@ export default function Login() {
                                     src="/icon-no-bg.png"
                                     alt="Logo Librería Siamés"
                                     className="mb-3"
-                                    style={{ maxWidth: 100, cursor: 'pointer' }}
-                                    onClick={() => setMenuAbierto(true)}
+                                    style={{ maxWidth: 100 }}
                                 />
                                 <h2 className="fw-bold text-dark">Mi cuenta</h2>
                             </div>
@@ -63,26 +46,14 @@ export default function Login() {
                             </Nav>
 
                             {modo === 'login' ? (
-                                <FormLogin
-                                    key={versionFormulario}
-                                    inicial={autorrelleno ?? undefined}
-                                    onExito={() => navigate(state?.desde ?? '/', { replace: true })}
-                                />
+                                <FormLogin onExito={irAlDestino} />
                             ) : (
-                                <FormRegistro />
+                                <FormRegistro onExito={irAlDestino} />
                             )}
                         </Card>
                     </Col>
                 </Row>
             </Container>
-
-            {menuAbierto && (
-                <MenuAccesoRapido
-                    opciones={opcionesAcceso}
-                    onElegir={elegirAcceso}
-                    onCerrar={() => setMenuAbierto(false)}
-                />
-            )}
         </div>
     )
 }

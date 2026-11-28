@@ -4,13 +4,17 @@ import Boton from '../atoms/Boton'
 import Icono from '../atoms/Icono'
 import CampoFormulario from '../molecules/CampoFormulario'
 import { useSesion } from '../../context/SesionContext'
+import { mensajeError } from '../../api/errores'
 import { esCorreo } from '../../utils/validaciones'
 
-export default function FormLogin({ onExito, inicial = { correo: '', password: '' } }) {
+const VACIO = { correo: '', password: '' }
+
+export default function FormLogin({ onExito }) {
     const { iniciarSesion } = useSesion()
-    const [valores, setValores] = useState(inicial)
+    const [valores, setValores] = useState(VACIO)
     const [errores, setErrores] = useState({})
     const [errorGeneral, setErrorGeneral] = useState('')
+    const [enviando, setEnviando] = useState(false)
 
     const cambiar = (campo) => (e) => {
         setValores((v) => ({ ...v, [campo]: e.target.value }))
@@ -18,7 +22,7 @@ export default function FormLogin({ onExito, inicial = { correo: '', password: '
         setErrorGeneral('')
     }
 
-    const enviar = (e) => {
+    const enviar = async (e) => {
         e.preventDefault()
         const nuevos = {}
         if (!esCorreo(valores.correo)) nuevos.correo = 'Ingresa un correo válido.'
@@ -26,11 +30,19 @@ export default function FormLogin({ onExito, inicial = { correo: '', password: '
         setErrores(nuevos)
         if (Object.keys(nuevos).length > 0) return
 
-        if (iniciarSesion(valores.correo.trim(), valores.password.trim())) {
-            onExito()
-        } else {
-            setErrorGeneral('Credenciales incorrectas. Verifique correo y contraseña.')
+        setEnviando(true)
+        try {
+            await iniciarSesion(valores.correo.trim(), valores.password)
+        } catch (error) {
+            setErrorGeneral(
+                error.response?.status === 401
+                    ? 'Credenciales incorrectas. Verifique correo y contraseña.'
+                    : mensajeError(error, 'No se pudo iniciar sesión.'),
+            )
+            setEnviando(false)
+            return
         }
+        onExito?.()
     }
 
     return (
@@ -57,7 +69,7 @@ export default function FormLogin({ onExito, inicial = { correo: '', password: '
                     error={errores.password}
                 />
 
-                <Boton type="submit" variant="primary" className="w-100 py-2 fw-bold mt-2">
+                <Boton type="submit" variant="primary" className="w-100 py-2 fw-bold mt-2" disabled={enviando}>
                     <Icono nombre="right-to-bracket" className="me-2" />
                     Iniciar sesión
                 </Boton>

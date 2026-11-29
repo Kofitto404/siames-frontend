@@ -19,6 +19,8 @@ import Dashboard from '../pages/admin/Dashboard'
 import GestionUsuarios from '../pages/admin/GestionUsuarios'
 import SolicitudesPublicacion from '../pages/admin/SolicitudesPublicacion'
 import ConsultarStock from '../pages/vendedor/ConsultarStock'
+import ListaOrdenes from '../pages/vendedor/ListaOrdenes'
+import DetalleOrden from '../pages/vendedor/DetalleOrden'
 import GestionStock from '../pages/inventario/GestionStock'
 import NuevoPedido from '../pages/compras/NuevoPedido'
 import SeguimientoProveedores from '../pages/compras/SeguimientoProveedores'
@@ -56,6 +58,8 @@ export default function AppRouter() {
 
           <Route element={<RutaProtegida roles={['VENDEDOR']} />}>
             <Route path="/panel/vendedor/stock" element={<ConsultarStock />} />
+            <Route path="/panel/vendedor/ordenes" element={<ListaOrdenes />} />
+            <Route path="/panel/vendedor/ordenes/:id" element={<DetalleOrden />} />
           </Route>
 
           <Route element={<RutaProtegida roles={['ADMIN']} />}>

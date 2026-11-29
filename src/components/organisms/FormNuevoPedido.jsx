@@ -2,12 +2,13 @@ import { useState } from 'react'
 import { Card, Form } from 'react-bootstrap'
 import Boton from '../atoms/Boton'
 import Icono from '../atoms/Icono'
-import { libros } from '../../data/libros'
+import { useCatalogo } from '../../context/CatalogoContext'
 import { proveedores } from '../../data/pedidosProveedor'
 
 const inicial = { proveedor: '', libroId: '', cantidad: '' }
 
 export default function FormNuevoPedido({ onCrear }) {
+  const { libros } = useCatalogo()
   const [valores, setValores] = useState(inicial)
   const [errores, setErrores] = useState({})
 

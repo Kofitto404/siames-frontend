@@ -4,11 +4,23 @@ import Boton from '../components/atoms/Boton'
 import Icono from '../components/atoms/Icono'
 import Imagen from '../components/atoms/Imagen'
 import Seccion from '../components/molecules/Seccion'
+import EstadoCarga from '../components/molecules/EstadoCarga'
 import { useCarrito } from '../context/CarritoContext'
+import { useCatalogo } from '../context/CatalogoContext'
 import { formatearPrecio } from '../utils/formatearPrecio'
 
 export default function Carrito() {
     const { items, total, quitar, vaciar } = useCarrito()
+    const { cargando } = useCatalogo()
+
+    // Los datos de cada producto vienen de la API: hay que esperar a que carguen.
+    if (cargando) {
+        return (
+            <Seccion titulo="Tu carrito">
+                <EstadoCarga cargando />
+            </Seccion>
+        )
+    }
 
     if (items.length === 0) {
         return (

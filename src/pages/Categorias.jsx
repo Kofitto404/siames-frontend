@@ -1,29 +1,17 @@
 import { Col, Container, Row } from 'react-bootstrap'
 import EncabezadoPagina from '../components/molecules/EncabezadoPagina'
+import EstadoCarga from '../components/molecules/EstadoCarga'
 import SeccionCatalogo from '../components/molecules/SeccionCatalogo'
 import BarraLateral from '../components/organisms/BarraLateral'
 import GrillaLibros from '../components/organisms/GrillaLibros'
 import { useCarrito } from '../context/CarritoContext'
+import { useCatalogo } from '../context/CatalogoContext'
 import { categorias } from '../data/categorias'
-import { librosChilenos, librosPorCategoria } from '../data/libros'
 import useScrollAlHash from '../hooks/useScrollAlHash'
 
 const ENTRETENCION = 'juegos-de-mesa'
 
-const librosDe = (categoriaId) =>
-    categoriaId === 'chilenos' ? librosChilenos() : librosPorCategoria(categoriaId)
-
 const esEntretencion = (categoria) => categoria.id === ENTRETENCION
-
-const secciones = categorias.map((categoria) => {
-    const libros = librosDe(categoria.id)
-    return {
-        id: categoria.id,
-        titulo: categoria.nombre,
-        sub: `${libros.length} ${libros.length === 1 ? 'título' : 'títulos'}`,
-        libros,
-    }
-})
 
 const aEnlace = (categoria) => ({ id: categoria.id, texto: categoria.nombre })
 
@@ -35,6 +23,21 @@ const grupos = [
 export default function Categorias() {
     useScrollAlHash()
     const { agregar } = useCarrito()
+    const { librosPorCategoria, librosChilenos, cargando, error } = useCatalogo()
+
+    // "Chilenos" no es una categoría de la BD: se arma con la marca de presentación.
+    const librosDe = (categoriaId) =>
+        categoriaId === 'chilenos' ? librosChilenos() : librosPorCategoria(categoriaId)
+
+    const secciones = categorias.map((categoria) => {
+        const libros = librosDe(categoria.id)
+        return {
+            id: categoria.id,
+            titulo: categoria.nombre,
+            sub: `${libros.length} ${libros.length === 1 ? 'título' : 'títulos'}`,
+            libros,
+        }
+    })
 
     return (
         <>
@@ -45,15 +48,17 @@ export default function Categorias() {
                         <BarraLateral grupos={grupos} />
                     </Col>
                     <Col lg={9}>
-                        {secciones.map(({ id, titulo, sub, libros }) => (
-                            <SeccionCatalogo key={id} id={id} titulo={titulo} sub={sub}>
-                                {libros.length > 0 ? (
-                                    <GrillaLibros libros={libros} onAgregar={agregar} />
-                                ) : (
-                                    <p className="text-muted mb-0">Próximamente nuevos títulos.</p>
-                                )}
-                            </SeccionCatalogo>
-                        ))}
+                        <EstadoCarga cargando={cargando} error={error}>
+                            {secciones.map(({ id, titulo, sub, libros }) => (
+                                <SeccionCatalogo key={id} id={id} titulo={titulo} sub={sub}>
+                                    {libros.length > 0 ? (
+                                        <GrillaLibros libros={libros} onAgregar={agregar} />
+                                    ) : (
+                                        <p className="text-muted mb-0">Próximamente nuevos títulos.</p>
+                                    )}
+                                </SeccionCatalogo>
+                            ))}
+                        </EstadoCarga>
                     </Col>
                 </Row>
             </Container>

@@ -44,25 +44,25 @@ export default function AppRouter() {
         <Route element={<RutaProtegida />}>
           <Route path="/mi-cuenta" element={<MiCuenta />} />
 
-          <Route element={<RutaProtegida roles={['usuario']} />}>
+          <Route element={<RutaProtegida roles={['CLIENTE']} />}>
             <Route path="/mi-cuenta/pedidos" element={<MisPedidos />} />
           </Route>
 
-          <Route element={<RutaProtegida roles={['admin']} />}>
+          <Route element={<RutaProtegida roles={['ADMIN']} />}>
             <Route path="/panel/admin" element={<Dashboard />} />
             <Route path="/panel/admin/usuarios" element={<GestionUsuarios />} />
             <Route path="/panel/admin/solicitudes" element={<SolicitudesPublicacion />} />
           </Route>
 
-          <Route element={<RutaProtegida roles={['vendedor', 'inventario', 'compras']} />}>
+          <Route element={<RutaProtegida roles={['VENDEDOR']} />}>
             <Route path="/panel/vendedor/stock" element={<ConsultarStock />} />
           </Route>
 
-          <Route element={<RutaProtegida roles={['inventario']} />}>
+          <Route element={<RutaProtegida roles={['ADMIN']} />}>
             <Route path="/panel/inventario/stock" element={<GestionStock />} />
           </Route>
 
-          <Route element={<RutaProtegida roles={['compras']} />}>
+          <Route element={<RutaProtegida roles={['ADMIN']} />}>
             <Route path="/panel/compras/nuevo-pedido" element={<NuevoPedido />} />
             <Route path="/panel/compras/seguimiento" element={<SeguimientoProveedores />} />
           </Route>

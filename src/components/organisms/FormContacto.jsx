@@ -25,7 +25,7 @@ function validar({ nombre, correo, comentarios }) {
 
 function valoresIniciales(usuario) {
   const nombre = `${usuario?.nombres ?? ''} ${usuario?.apellidos ?? ''}`.trim() || usuario?.nombre || ''
-  return { nombre, correo: usuario?.correo ?? '', comentarios: '' }
+  return { nombre, correo: usuario?.email ?? '', comentarios: '' }
 }
 
 export default function FormContacto() {

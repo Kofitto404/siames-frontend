@@ -2,6 +2,7 @@ import { Card, Col, Row } from 'react-bootstrap'
 import Icono from '../atoms/Icono'
 
 const CONFIG_ESTADO = {
+  Pagado: { color: 'bg-success', borde: 'border-success', icono: 'circle-check' },
   Entregado: { color: 'bg-success', borde: 'border-success', icono: 'circle-check' },
   'En pedido': { color: 'bg-primary', borde: 'border-primary', icono: 'truck-fast' },
   Solicitado: { color: 'bg-warning text-dark', borde: 'border-warning', icono: 'clock' },

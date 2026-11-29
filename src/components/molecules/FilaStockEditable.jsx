@@ -16,11 +16,15 @@ export default function FilaStockEditable({ id, titulo, stock, onGuardar }) {
 
   const ajustar = (delta) => setValor((v) => Math.max(0, (Number(v) || 0) + delta))
 
-  const guardar = () => {
+  const guardar = async () => {
     const nuevo = parseInt(valor, 10)
     if (Number.isNaN(nuevo) || nuevo < 0) return
-    onGuardar(id, nuevo)
-    setGuardado(true)
+    try {
+      await onGuardar(id, nuevo)
+      setGuardado(true)
+    } catch {
+      /* el error lo muestra la página que recibe onGuardar */
+    }
   }
 
   return (

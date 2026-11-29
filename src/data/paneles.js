@@ -1,5 +1,5 @@
 export const PANELES_POR_ROL = {
-  admin: [
+  ADMIN: [
     {
       icono: 'user-shield',
       titulo: 'Administración',
@@ -10,24 +10,12 @@ export const PANELES_POR_ROL = {
         { to: '/panel/admin/solicitudes', texto: 'Solicitudes de publicación' },
       ],
     },
-  ],
-  vendedor: [
-    {
-      icono: 'store',
-      titulo: 'Ventas',
-      texto: 'Consulta el stock en tiempo real para atender a los clientes.',
-      enlaces: [{ to: '/panel/vendedor/stock', texto: 'Consultar stock' }],
-    },
-  ],
-  inventario: [
     {
       icono: 'boxes-stacked',
       titulo: 'Inventario',
       texto: 'Gestiona el stock de forma directa, ajustando unidades por producto.',
       enlaces: [{ to: '/panel/inventario/stock', texto: 'Gestión de stock' }],
     },
-  ],
-  compras: [
     {
       icono: 'truck-ramp-box',
       titulo: 'Compras',
@@ -38,7 +26,15 @@ export const PANELES_POR_ROL = {
       ],
     },
   ],
-  usuario: [
+  VENDEDOR: [
+    {
+      icono: 'store',
+      titulo: 'Ventas',
+      texto: 'Consulta el stock en tiempo real para atender a los clientes.',
+      enlaces: [{ to: '/panel/vendedor/stock', texto: 'Consultar stock' }],
+    },
+  ],
+  CLIENTE: [
     {
       icono: 'bag-shopping',
       titulo: 'Mis compras',

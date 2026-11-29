@@ -17,6 +17,12 @@ export const PANELES_POR_ROL = {
       enlaces: [{ to: '/panel/inventario/stock', texto: 'Gestión de stock' }],
     },
     {
+      icono: 'receipt',
+      titulo: 'Ventas',
+      texto: 'Revisa las órdenes de compra de los clientes y su detalle.',
+      enlaces: [{ to: '/panel/vendedor/ordenes', texto: 'Órdenes de compra' }],
+    },
+    {
       icono: 'truck-ramp-box',
       titulo: 'Compras',
       texto: 'Gestiona pedidos a proveedores y revisa su seguimiento hasta la bodega.',
@@ -30,8 +36,11 @@ export const PANELES_POR_ROL = {
     {
       icono: 'store',
       titulo: 'Ventas',
-      texto: 'Consulta el stock en tiempo real para atender a los clientes.',
-      enlaces: [{ to: '/panel/vendedor/stock', texto: 'Consultar stock' }],
+      texto: 'Consulta el stock y revisa las órdenes de compra de los clientes.',
+      enlaces: [
+        { to: '/panel/vendedor/stock', texto: 'Consultar stock' },
+        { to: '/panel/vendedor/ordenes', texto: 'Órdenes de compra' },
+      ],
     },
   ],
   CLIENTE: [

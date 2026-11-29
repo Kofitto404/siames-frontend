@@ -1,4 +1,5 @@
 import { Table } from 'react-bootstrap'
+import { Link } from 'react-router-dom'
 import BadgeNivelStock from '../molecules/BadgeNivelStock'
 import FilaStockEditable from '../molecules/FilaStockEditable'
 
@@ -28,7 +29,12 @@ export default function TablaStock({ productos, editable = false, onGuardar }) {
               <FilaStockEditable key={`${id}-${stock}`} id={id} titulo={titulo} stock={stock} onGuardar={onGuardar} />
             ) : (
               <tr key={id}>
-                <td className="ps-4 fw-semibold text-dark">{titulo}</td>
+                <td className="ps-4 fw-semibold">
+                  {/* Solo lectura (vendedor): el título lleva al detalle del producto */}
+                  <Link to={`/productos/${id}`} className="text-dark text-decoration-none">
+                    {titulo}
+                  </Link>
+                </td>
                 <td className="text-center">
                   {stock} <span className="text-muted small">unidades</span>
                 </td>

@@ -1,19 +1,19 @@
 import { useState } from 'react'
 import { Form, InputGroup } from 'react-bootstrap'
 import Icono from '../../components/atoms/Icono'
+import EstadoCarga from '../../components/molecules/EstadoCarga'
 import TablaStock from '../../components/organisms/TablaStock'
 import PlantillaPanel from '../../components/templates/PlantillaPanel'
-import { useInventario } from '../../context/InventarioContext'
-import { libros } from '../../data/libros'
+import { useCatalogo } from '../../context/CatalogoContext'
 
 export default function ConsultarStock() {
   const [busqueda, setBusqueda] = useState('')
-  const { stockDe } = useInventario()
+  const { libros, cargando, error } = useCatalogo()
 
   const termino = busqueda.trim().toLowerCase()
   const productos = libros
     .filter((l) => l.titulo.toLowerCase().includes(termino))
-    .map((l) => ({ id: l.id, titulo: l.titulo, stock: stockDe(l.id) }))
+    .map((l) => ({ id: l.id, titulo: l.titulo, stock: l.stock }))
 
   return (
     <PlantillaPanel titulo="Consultar stock">
@@ -23,7 +23,9 @@ export default function ConsultarStock() {
         </InputGroup.Text>
         <Form.Control placeholder="Buscar producto..." value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
       </InputGroup>
-      <TablaStock productos={productos} />
+      <EstadoCarga cargando={cargando} error={error}>
+        <TablaStock productos={productos} />
+      </EstadoCarga>
     </PlantillaPanel>
   )
 }

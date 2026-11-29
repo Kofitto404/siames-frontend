@@ -5,7 +5,6 @@ import Icono from '../components/atoms/Icono'
 import PanelRol from '../components/molecules/PanelRol'
 import { PANELES_POR_ROL } from '../data/paneles'
 import { useSesion } from '../context/SesionContext'
-import { ETIQUETAS_ROL } from '../utils/roles'
 
 export default function MiCuenta() {
   const { usuario, cerrarSesion } = useSesion()
@@ -17,11 +16,9 @@ export default function MiCuenta() {
   }
 
   const datos = [
-    ['ID de cuenta', `#${usuario.id}`],
-    ['Nombres', usuario.nombres],
-    ['Apellidos', usuario.apellidos],
-    ['Correo', usuario.correo],
-    ['Rol asignado', ETIQUETAS_ROL[usuario.tipo]],
+    ['Nombre', usuario.nombre],
+    ['Correo', usuario.email],
+    ['Rol asignado', usuario.rol],
   ]
 
   return (
@@ -45,7 +42,7 @@ export default function MiCuenta() {
       </Card>
 
       <Row className="g-4">
-        {(PANELES_POR_ROL[usuario.tipo] ?? []).map((panel) => (
+        {(PANELES_POR_ROL[usuario.rol] ?? []).map((panel) => (
           <Col md={6} lg={4} key={panel.titulo}>
             <PanelRol {...panel} />
           </Col>

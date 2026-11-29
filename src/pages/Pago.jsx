@@ -1,14 +1,16 @@
 import { useState } from 'react'
-import { Card, Col, Container, Row } from 'react-bootstrap'
+import { Alert, Card, Col, Container, Row } from 'react-bootstrap'
 import { Link, Navigate } from 'react-router-dom'
+import { boletaService } from '../api/boletaService'
+import { mensajeError } from '../api/errores'
 import Boton from '../components/atoms/Boton'
 import Icono from '../components/atoms/Icono'
+import EstadoCarga from '../components/molecules/EstadoCarga.jsx'
 import FormPago from '../components/organisms/FormPago'
 import ResumenCompra from '../components/organisms/ResumenCompra'
 import { useCarrito } from '../context/CarritoContext'
-import { useInventario } from '../context/InventarioContext'
+import { useCatalogo } from '../context/CatalogoContext'
 import { useSesion } from '../context/SesionContext'
-import useLocalStorage from '../hooks/useLocalStorage'
 import { fechaHabilTras, formatearFecha } from '../utils/fechas'
 import { formatearPrecio } from '../utils/formatearPrecio'
 
@@ -17,18 +19,27 @@ const COSTO_ENVIO = 2000
 const HORAS_HABILES_ENTREGA = 48
 
 export default function Pago() {
-    const { estaIniciado, usuario } = useSesion()
+    const { estaIniciado } = useSesion()
     const { items, total, vaciar } = useCarrito()
-    const { descontar } = useInventario()
-    const [pedidos, setPedidos] = useLocalStorage('pedidosPersonalizados', {})
+    const { cargando, recargar } = useCatalogo()
     const [entrega, setEntrega] = useState('retiro')
-    const [direccion, setDireccion] = useState(usuario?.direccion ?? '')
+    const [direccion, setDireccion] = useState('')
     const [errorDireccion, setErrorDireccion] = useState(false)
+    const [errorPago, setErrorPago] = useState('')
+    const [enviando, setEnviando] = useState(false)
     const [ordenConfirmada, setOrdenConfirmada] = useState(null)
     const [fechaEstimada] = useState(() => fechaHabilTras(HORAS_HABILES_ENTREGA))
 
     if (!estaIniciado) {
         return <Navigate to="/login" replace state={{ desde: '/pago' }} />
+    }
+    // Los productos del carrito se leen de la API: hay que esperar a que carguen.
+    if (cargando) {
+        return (
+            <Container className="py-5">
+                <EstadoCarga cargando />
+            </Container>
+        )
     }
     if (!ordenConfirmada && items.length === 0) {
         return <Navigate to="/carrito" replace />
@@ -43,37 +54,37 @@ export default function Pago() {
                 ? '¡Gratis! (Compra mayor a $30.000)'
                 : `${formatearPrecio(COSTO_ENVIO)} CLP`
 
-    const confirmarPago = (e) => {
+    const confirmarPago = async (e) => {
         e.preventDefault()
+        if (enviando) return
         if (entrega === 'envio' && !direccion.trim()) {
             setErrorDireccion(true)
             return
         }
 
-        const id = `ORD-${Math.floor(1000 + Math.random() * 9000)}`
-        const fechaTexto = formatearFecha(fechaEstimada)
-        const pedido = {
-            id,
-            fecha: new Date().toLocaleDateString('es-CL'),
-            estado: 'En pedido',
-            items: items.map(({ titulo, cantidad }) => ({ nombre: titulo, cantidad })),
-            detalle:
-                entrega === 'envio'
-                    ? `Envío a domicilio. Fecha estimada de entrega: ${fechaTexto}`
-                    : `Retiro en tienda seleccionado. Fecha estimada de retiro: ${fechaTexto}`,
+        setEnviando(true)
+        setErrorPago('')
+        try {
+            // POST /boletas: el backend valida el stock, lo descuenta, fija el precio
+            // vigente de cada producto y calcula el total, todo en una transacción.
+            const boleta = await boletaService.crear(
+                items.map(({ id, cantidad }) => ({ productoId: id, cantidad })),
+            )
+            vaciar()
+            setOrdenConfirmada(boleta.id)
+        } catch (error) {
+            setErrorPago(mensajeError(error, 'No se pudo registrar el pedido. Inténtalo nuevamente.'))
+        } finally {
+            setEnviando(false)
+            recargar() // el stock cambió (o cambió mientras se compraba)
         }
-
-        setPedidos((prev) => ({ ...prev, [usuario.id]: [pedido, ...(prev[usuario.id] ?? [])] }))
-        descontar(items)
-        vaciar()
-        setOrdenConfirmada(id)
     }
 
     if (ordenConfirmada) {
         return (
             <Container className="py-5 text-center">
                 <Icono nombre="circle-check" className="text-success fs-1 mb-3" />
-                <h2 className="fw-bold mb-2">¡Pedido {ordenConfirmada} registrado con éxito!</h2>
+                <h2 className="fw-bold mb-2">¡Pedido #{ordenConfirmada} registrado con éxito!</h2>
                 <p className="text-muted mb-4">Fecha estimada: {formatearFecha(fechaEstimada)}</p>
                 <Boton as={Link} to="/" variant="primary">Volver a la tienda</Boton>
             </Container>
@@ -83,6 +94,7 @@ export default function Pago() {
     return (
         <Container className="py-5">
             <h2 className="fw-bold mb-4">Finalizar compra</h2>
+            {errorPago && <Alert variant="danger">{errorPago}</Alert>}
             <Row className="g-4">
                 <Col lg={7}>
                     <Card className="shadow-sm border-0 p-4">

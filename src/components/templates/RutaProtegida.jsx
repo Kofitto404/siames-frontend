@@ -8,7 +8,7 @@ export default function RutaProtegida({ roles }) {
   if (!estaIniciado) {
     return <Navigate to="/login" replace state={{ desde: pathname }} />
   }
-  if (roles && usuario.tipo !== 'admin' && !roles.includes(usuario.tipo)) {
+  if (roles && usuario.rol !== 'ADMIN' && !roles.includes(usuario.rol)) {
     return <Navigate to="/mi-cuenta" replace />
   }
   return <Outlet />

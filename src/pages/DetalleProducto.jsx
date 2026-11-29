@@ -6,12 +6,12 @@ import Icono from '../components/atoms/Icono'
 import Imagen from '../components/atoms/Imagen'
 import Insignia from '../components/atoms/Insignia'
 import Precio from '../components/atoms/Precio'
+import EstadoCarga from '../components/molecules/EstadoCarga'
 import Seccion from '../components/molecules/Seccion'
 import GrillaLibros from '../components/organisms/GrillaLibros'
 import { useCarrito } from '../context/CarritoContext'
-import { useInventario } from '../context/InventarioContext'
+import { useCatalogo } from '../context/CatalogoContext'
 import { categorias } from '../data/categorias'
-import { librosPorCategoria, obtenerLibro } from '../data/libros'
 import useScrollAlHash from '../hooks/useScrollAlHash'
 
 
@@ -20,9 +20,9 @@ const UMBRAL_ULTIMAS_UNIDADES = 10
 
 export default function DetalleProducto() {
     const { id } = useParams()
-    const libro = obtenerLibro(id)
     const { agregar, items } = useCarrito()
-    const { stockDe } = useInventario()
+    const { obtenerLibro, librosPorCategoria, cargando, error } = useCatalogo()
+    const libro = obtenerLibro(id)
     const [cantidad, setCantidad] = useState(1)
     const [agregado, setAgregado] = useState(false)
     const temporizador = useRef(null)
@@ -30,6 +30,14 @@ export default function DetalleProducto() {
     useScrollAlHash()
 
     useEffect(() => () => clearTimeout(temporizador.current), [])
+
+    if (cargando || error) {
+        return (
+            <Container className="py-5">
+                <EstadoCarga cargando={cargando} error={error} />
+            </Container>
+        )
+    }
 
     if (!libro) {
         return (
@@ -42,7 +50,7 @@ export default function DetalleProducto() {
 
     // Stock disponible = stock de bodega menos lo que ya hay en el carrito.
     const enCarrito = items.find((i) => i.id === libro.id)?.cantidad ?? 0
-    const disponible = Math.max(0, stockDe(libro.id) - enCarrito)
+    const disponible = Math.max(0, libro.stock - enCarrito)
     const maxComprable = Math.min(MAX_POR_COMPRA, disponible)
     const sinStock = maxComprable === 0
     const cantidadSegura = Math.min(cantidad, maxComprable) || 1

@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo } from 'react'
 import useLocalStorage from '../hooks/useLocalStorage'
-import { obtenerLibro } from '../data/libros'
+import { useCatalogo } from './CatalogoContext'
 
 const CarritoContext = createContext(null)
 
@@ -11,14 +11,19 @@ export function useCarrito() {
 }
 
 export function CarritoProvider({ children }) {
+  const { obtenerLibro } = useCatalogo()
+  // Solo se guarda { id, cantidad }: nombre, precio y stock se leen siempre de la API.
   const [lineas, setLineas] = useLocalStorage('carrito', [])
 
   const items = useMemo(
     () =>
       lineas
-        .map((l) => ({ ...obtenerLibro(l.id), cantidad: l.cantidad }))
-        .filter((i) => i.id !== undefined),
-    [lineas],
+        .map((l) => {
+          const libro = obtenerLibro(l.id)
+          return libro ? { ...libro, cantidad: l.cantidad } : null
+        })
+        .filter(Boolean),
+    [lineas, obtenerLibro],
   )
 
   const totalItems = items.reduce((acc, i) => acc + i.cantidad, 0)

@@ -2,10 +2,11 @@ import { useNavigate } from 'react-router-dom'
 import Seccion from '../components/molecules/Seccion'
 import Banner from '../components/organisms/Banner'
 import GrillaCategorias from '../components/organisms/GrillaCategorias'
+import EstadoCarga from '../components/molecules/EstadoCarga'
 import GrillaLibros from '../components/organisms/GrillaLibros'
 import { useCarrito } from '../context/CarritoContext'
+import { useCatalogo } from '../context/CatalogoContext'
 import { categoriasPopulares } from '../data/categorias'
-import { librosPorSeccion } from '../data/libros'
 
 
 // claro alterna el fondo gris/blanco.
@@ -18,16 +19,19 @@ const secciones = [
 export default function Home() {
   const navigate = useNavigate()
   const { agregar } = useCarrito()
+  const { librosPorSeccion, cargando, error } = useCatalogo()
 
   return (
     <>
       <Banner textoBoton="Ver productos" onIrInicio={() => navigate('/productos')} />
 
-      {secciones.map(({ clave, titulo, sub, claro }) => (
-        <Seccion key={clave} titulo={titulo} sub={sub} claro={claro}>
-          <GrillaLibros libros={librosPorSeccion(clave)} onAgregar={agregar} />
-        </Seccion>
-      ))}
+      <EstadoCarga cargando={cargando} error={error}>
+        {secciones.map(({ clave, titulo, sub, claro }) => (
+          <Seccion key={clave} titulo={titulo} sub={sub} claro={claro}>
+            <GrillaLibros libros={librosPorSeccion(clave)} onAgregar={agregar} />
+          </Seccion>
+        ))}
+      </EstadoCarga>
 
       <Seccion titulo="Categorías populares" sub="Destacadas del último tiempo" claro>
         <GrillaCategorias categorias={categoriasPopulares()} />

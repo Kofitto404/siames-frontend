@@ -1,17 +1,14 @@
+// Roles del backend (enum Rol): ADMIN, VENDEDOR y CLIENTE.
 export const ETIQUETAS_ROL = {
-  usuario: 'CLIENTE',
-  admin: 'ADMIN',
-  vendedor: 'VENDEDOR',
-  inventario: 'INVENTARIO',
-  compras: 'COMPRAS',
+  CLIENTE: 'CLIENTE',
+  VENDEDOR: 'VENDEDOR',
+  ADMIN: 'ADMIN',
 }
 
 export const BADGE_ROL = {
-  usuario: 'bg-success',
-  admin: 'bg-danger',
-  vendedor: 'bg-info text-dark',
-  inventario: 'bg-dark',
-  compras: 'bg-primary',
+  CLIENTE: 'bg-success',
+  VENDEDOR: 'bg-info text-dark',
+  ADMIN: 'bg-danger',
 }
 
-export const ROLES_EDITABLES = ['usuario', 'vendedor', 'inventario', 'compras', 'admin']
+export const ROLES_EDITABLES = ['CLIENTE', 'VENDEDOR', 'ADMIN']

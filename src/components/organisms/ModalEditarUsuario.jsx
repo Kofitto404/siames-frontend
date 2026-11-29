@@ -1,20 +1,21 @@
 import { useState } from 'react'
 import { Alert, Form, Modal } from 'react-bootstrap'
+import { mensajeError } from '../../api/errores'
 import Boton from '../atoms/Boton'
 import CampoFormulario from '../molecules/CampoFormulario'
 import { ETIQUETAS_ROL, ROLES_EDITABLES } from '../../utils/roles'
-import { esCorreo } from '../../utils/validaciones'
 
-export default function ModalEditarUsuario({ correo, usuario, onGuardar, onCerrar }) {
+// PUT /usuarios/{id} solo actualiza nombre, rol y (opcionalmente) la contraseña.
+// El correo identifica la cuenta y no se puede cambiar.
+export default function ModalEditarUsuario({ usuario, esPropio, onGuardar, onCerrar }) {
   const [valores, setValores] = useState({
-    correo,
-    nombres: usuario.nombres,
-    apellidos: usuario.apellidos,
-    tipo: usuario.tipo,
-    direccion: usuario.direccion ?? '',
+    nombre: usuario.nombre ?? '',
+    rol: usuario.rol,
+    password: '',
   })
   const [errores, setErrores] = useState({})
   const [errorGeneral, setErrorGeneral] = useState('')
+  const [enviando, setEnviando] = useState(false)
 
   const cambiar = (campo) => (e) => {
     setValores((v) => ({ ...v, [campo]: e.target.value }))
@@ -22,23 +23,26 @@ export default function ModalEditarUsuario({ correo, usuario, onGuardar, onCerra
     setErrorGeneral('')
   }
 
-  const enviar = (e) => {
+  const enviar = async (e) => {
     e.preventDefault()
     const nuevos = {}
-    if (!valores.nombres.trim()) nuevos.nombres = 'Los nombres son obligatorios.'
-    if (!valores.apellidos.trim()) nuevos.apellidos = 'Los apellidos son obligatorios.'
-    if (!esCorreo(valores.correo)) nuevos.correo = 'Ingresa un correo válido.'
+    if (!valores.nombre.trim()) nuevos.nombre = 'El nombre es obligatorio.'
+    if (valores.password && (valores.password.length < 6 || valores.password.length > 72)) {
+      nuevos.password = 'La contraseña debe tener entre 6 y 72 caracteres.'
+    }
     setErrores(nuevos)
     if (Object.keys(nuevos).length > 0) return
 
-    const ok = onGuardar(correo, {
-      correo: valores.correo.trim(),
-      nombres: valores.nombres.trim(),
-      apellidos: valores.apellidos.trim(),
-      tipo: valores.tipo,
-      direccion: valores.direccion.trim(),
-    })
-    if (!ok) setErrorGeneral('El nuevo correo ya está en uso por otro usuario.')
+    const cambios = { nombre: valores.nombre.trim(), rol: valores.rol }
+    if (valores.password) cambios.password = valores.password
+
+    setEnviando(true)
+    try {
+      await onGuardar(usuario.id, cambios)
+    } catch (error) {
+      setErrorGeneral(mensajeError(error, 'No se pudo guardar el usuario.'))
+      setEnviando(false)
+    }
   }
 
   return (
@@ -50,24 +54,33 @@ export default function ModalEditarUsuario({ correo, usuario, onGuardar, onCerra
         <Modal.Body>
           {errorGeneral && <Alert variant="danger">{errorGeneral}</Alert>}
 
-          <CampoFormulario id="editNombres" etiqueta="Nombres" value={valores.nombres} onChange={cambiar('nombres')} error={errores.nombres} />
-          <CampoFormulario id="editApellidos" etiqueta="Apellidos" value={valores.apellidos} onChange={cambiar('apellidos')} error={errores.apellidos} />
-          <CampoFormulario id="editCorreo" etiqueta="Correo electrónico" type="email" value={valores.correo} onChange={cambiar('correo')} error={errores.correo} />
+          <CampoFormulario id="editNombre" etiqueta="Nombre" value={valores.nombre} onChange={cambiar('nombre')} error={errores.nombre} />
+          <CampoFormulario id="editCorreo" etiqueta="Correo electrónico" type="email" value={usuario.email} disabled readOnly />
 
           <Form.Group className="mb-3" controlId="editRol">
             <Form.Label className="fw-semibold">Asignar rol</Form.Label>
-            <Form.Select value={valores.tipo} onChange={cambiar('tipo')}>
+            <Form.Select value={valores.rol} onChange={cambiar('rol')} disabled={esPropio}>
               {ROLES_EDITABLES.map((rol) => (
                 <option key={rol} value={rol}>{ETIQUETAS_ROL[rol]}</option>
               ))}
             </Form.Select>
+            {esPropio && (
+              <Form.Text className="text-muted">No puedes cambiar tu propio rol.</Form.Text>
+            )}
           </Form.Group>
 
-          <CampoFormulario id="editDireccion" etiqueta="Dirección" as="textarea" rows={2} value={valores.direccion} onChange={cambiar('direccion')} />
+          <CampoFormulario
+            id="editPassword"
+            etiqueta="Nueva contraseña (opcional)"
+            type="password"
+            value={valores.password}
+            onChange={cambiar('password')}
+            error={errores.password}
+          />
         </Modal.Body>
         <Modal.Footer>
           <Boton variant="outline-secondary" onClick={onCerrar}>Cancelar</Boton>
-          <Boton type="submit" variant="primary">Guardar cambios</Boton>
+          <Boton type="submit" variant="primary" disabled={enviando}>Guardar cambios</Boton>
         </Modal.Footer>
       </Form>
     </Modal>

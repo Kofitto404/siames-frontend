@@ -5,6 +5,7 @@ import GrillaCategorias from '../components/organisms/GrillaCategorias'
 import EstadoCarga from '../components/molecules/EstadoCarga'
 import GrillaLibros from '../components/organisms/GrillaLibros'
 import { useCarrito } from '../context/CarritoContext'
+import usePuedeComprar from '../hooks/usePuedeComprar'
 import { useCatalogo } from '../context/CatalogoContext'
 import { categoriasPopulares } from '../data/categorias'
 
@@ -19,6 +20,7 @@ const secciones = [
 export default function Home() {
   const navigate = useNavigate()
   const { agregar } = useCarrito()
+  const puedeComprar = usePuedeComprar()
   const { librosPorSeccion, cargando, error } = useCatalogo()
 
   return (
@@ -28,7 +30,7 @@ export default function Home() {
       <EstadoCarga cargando={cargando} error={error}>
         {secciones.map(({ clave, titulo, sub, claro }) => (
           <Seccion key={clave} titulo={titulo} sub={sub} claro={claro}>
-            <GrillaLibros libros={librosPorSeccion(clave)} onAgregar={agregar} />
+            <GrillaLibros libros={librosPorSeccion(clave)} onAgregar={puedeComprar ? agregar : undefined} />
           </Seccion>
         ))}
       </EstadoCarga>

@@ -46,16 +46,23 @@ export default function DetalleOrden() {
           <>
             <Card className="shadow-sm border-0 p-4 mb-4">
               <Row className="g-3">
-                <Col md={4}>
+                <Col md={3}>
                   <p className="mb-1 text-muted small">Cliente</p>
                   <p className="mb-0 fw-semibold">{orden.cliente}</p>
                   <p className="mb-0 small text-muted">{orden.email}</p>
                 </Col>
-                <Col md={4}>
+                <Col md={3}>
                   <p className="mb-1 text-muted small">Fecha</p>
                   <p className="mb-0">{orden.fecha}</p>
                 </Col>
-                <Col md={4}>
+                <Col md={3}>
+                  <p className="mb-1 text-muted small">Entrega</p>
+                  <p className="mb-0">{orden.entrega.texto || '—'}</p>
+                  {orden.entrega.direccion && (
+                    <p className="mb-0 small text-muted">{orden.entrega.direccion}</p>
+                  )}
+                </Col>
+                <Col md={3}>
                   <p className="mb-1 text-muted small">Total</p>
                   <p className="mb-0 fs-5 fw-bold">{orden.totalTexto}</p>
                 </Col>
@@ -83,6 +90,22 @@ export default function DetalleOrden() {
                   </tr>
                 ))}
               </tbody>
+              {orden.entrega.tipo && (
+                <tfoot>
+                  <tr>
+                    <td colSpan={3} className="text-end text-muted">Subtotal productos</td>
+                    <td className="text-end pe-4">{orden.subtotalTexto}</td>
+                  </tr>
+                  <tr>
+                    <td colSpan={3} className="text-end text-muted">Envío</td>
+                    <td className="text-end pe-4">{orden.entrega.costoTexto}</td>
+                  </tr>
+                  <tr>
+                    <td colSpan={3} className="text-end fw-bold">Total</td>
+                    <td className="text-end pe-4 fw-bold">{orden.totalTexto}</td>
+                  </tr>
+                </tfoot>
+              )}
             </Table>
           </>
         )}

@@ -5,6 +5,7 @@ import Imagen from '../atoms/Imagen'
 import IconoCarrito from '../molecules/IconoCarrito'
 import { useCarrito } from '../../context/CarritoContext'
 import { useSesion } from '../../context/SesionContext'
+import usePuedeComprar from '../../hooks/usePuedeComprar'
 
 const enlaces = [
   { to: '/', texto: 'Inicio', end: true },
@@ -17,6 +18,7 @@ const enlaces = [
 export default function Encabezado() {
   const { totalItems } = useCarrito()
   const { estaIniciado } = useSesion()
+  const puedeComprar = usePuedeComprar()
 
   return (
     <Navbar expand="lg" bg="white" data-bs-theme="light" sticky="top" className="shadow-sm" collapseOnSelect>
@@ -43,7 +45,7 @@ export default function Encabezado() {
           </Nav>
 
           <div className="d-flex align-items-center gap-3 mt-3 mt-lg-0">
-            <IconoCarrito cantidad={totalItems} />
+            {puedeComprar && <IconoCarrito cantidad={totalItems} />}
             {estaIniciado ? (
               <Boton as={Link} to="/mi-cuenta" variant="primary" size="sm">Mi Cuenta</Boton>
             ) : (

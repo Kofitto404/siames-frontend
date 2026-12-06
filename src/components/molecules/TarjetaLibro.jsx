@@ -40,21 +40,24 @@ export default function TarjetaLibro({ libro, onAgregar }) {
 
                 <Precio valor={libro.precio} antes={libro.precioAntes} />
 
-                <Boton
-                    size="sm"
-                    className="mt-auto w-100"
-                    variant={agregado ? 'success' : 'outline-primary'}
-                    disabled={sinStock}
-                    onClick={manejarAgregar}
-                >
-                    {sinStock ? (
-                        'Sin stock'
-                    ) : agregado ? (
-                        <><Icono nombre="check" className="me-2" />¡Añadido!</>
-                    ) : (
-                        <><Icono nombre="basket-shopping" className="me-2" />Agregar al Carrito</>
-                    )}
-                </Boton>
+                {/* Sin onAgregar (p. ej. el VENDEDOR) la tarjeta solo informa: no se ofrece comprar. */}
+                {onAgregar && (
+                    <Boton
+                        size="sm"
+                        className="mt-auto w-100"
+                        variant={agregado ? 'success' : 'outline-primary'}
+                        disabled={sinStock}
+                        onClick={manejarAgregar}
+                    >
+                        {sinStock ? (
+                            'Sin stock'
+                        ) : agregado ? (
+                            <><Icono nombre="check" className="me-2" />¡Añadido!</>
+                        ) : (
+                            <><Icono nombre="basket-shopping" className="me-2" />Agregar al Carrito</>
+                        )}
+                    </Boton>
+                )}
             </Card.Body>
         </Card>
     )

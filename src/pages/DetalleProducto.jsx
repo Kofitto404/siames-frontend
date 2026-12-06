@@ -11,6 +11,7 @@ import Seccion from '../components/molecules/Seccion'
 import GrillaLibros from '../components/organisms/GrillaLibros'
 import { useCarrito } from '../context/CarritoContext'
 import { useCatalogo } from '../context/CatalogoContext'
+import usePuedeComprar from '../hooks/usePuedeComprar'
 import { categorias } from '../data/categorias'
 import useScrollAlHash from '../hooks/useScrollAlHash'
 
@@ -21,6 +22,7 @@ const UMBRAL_ULTIMAS_UNIDADES = 10
 export default function DetalleProducto() {
     const { id } = useParams()
     const { agregar, items } = useCarrito()
+    const puedeComprar = usePuedeComprar()
     const { obtenerLibro, librosPorCategoria, cargando, error } = useCatalogo()
     const libro = obtenerLibro(id)
     const [cantidad, setCantidad] = useState(1)
@@ -49,7 +51,7 @@ export default function DetalleProducto() {
     }
 
     // Stock disponible = stock de bodega menos lo que ya hay en el carrito.
-    const enCarrito = items.find((i) => i.id === libro.id)?.cantidad ?? 0
+    const enCarrito = puedeComprar ? (items.find((i) => i.id === libro.id)?.cantidad ?? 0) : 0
     const disponible = Math.max(0, libro.stock - enCarrito)
     const maxComprable = Math.min(MAX_POR_COMPRA, disponible)
     const sinStock = maxComprable === 0
@@ -123,43 +125,48 @@ export default function DetalleProducto() {
                             Ejemplar en perfecto estado. Incluye acceso inmediato al despacho express a domicilio.
                         </p>
 
-                        <div className="d-flex align-items-center gap-3 mb-4">
-                            <Form.Label htmlFor="cantidad" className="fw-bold small mb-0">Cantidad:</Form.Label>
-                            <Form.Select
-                                id="cantidad"
-                                size="sm"
-                                className="w-auto"
-                                value={cantidadSegura}
-                                disabled={sinStock}
-                                onChange={(e) => setCantidad(Number(e.target.value))}
-                            >
-                                {Array.from({ length: maxComprable }, (_, i) => i + 1).map((n) => (
-                                    <option key={n} value={n}>{n}</option>
-                                ))}
-                            </Form.Select>
-                        </div>
+                        {/* El VENDEDOR consulta el producto, pero no compra: sin cantidad ni botón. */}
+                        {puedeComprar && (
+                            <>
+                                <div className="d-flex align-items-center gap-3 mb-4">
+                                    <Form.Label htmlFor="cantidad" className="fw-bold small mb-0">Cantidad:</Form.Label>
+                                    <Form.Select
+                                        id="cantidad"
+                                        size="sm"
+                                        className="w-auto"
+                                        value={cantidadSegura}
+                                        disabled={sinStock}
+                                        onChange={(e) => setCantidad(Number(e.target.value))}
+                                    >
+                                        {Array.from({ length: maxComprable }, (_, i) => i + 1).map((n) => (
+                                            <option key={n} value={n}>{n}</option>
+                                        ))}
+                                    </Form.Select>
+                                </div>
 
-                        <Boton
-                            className="w-100 py-2 fw-semibold"
-                            variant={agregado ? 'success' : 'primary'}
-                            disabled={sinStock}
-                            onClick={manejarAgregar}
-                        >
-                            {sinStock ? (
-                                'Sin stock'
-                            ) : agregado ? (
-                                <><Icono nombre="check" className="me-2" />¡Añadido al carrito!</>
-                            ) : (
-                                <><Icono nombre="basket-shopping" className="me-2" />Añadir al carrito</>
-                            )}
-                        </Boton>
+                                <Boton
+                                    className="w-100 py-2 fw-semibold"
+                                    variant={agregado ? 'success' : 'primary'}
+                                    disabled={sinStock}
+                                    onClick={manejarAgregar}
+                                >
+                                    {sinStock ? (
+                                        'Sin stock'
+                                    ) : agregado ? (
+                                        <><Icono nombre="check" className="me-2" />¡Añadido al carrito!</>
+                                    ) : (
+                                        <><Icono nombre="basket-shopping" className="me-2" />Añadir al carrito</>
+                                    )}
+                                </Boton>
+                            </>
+                        )}
                     </Col>
                 </Row>
             </Container>
 
             {relacionados.length > 0 && (
                 <Seccion titulo="También te puede interesar" claro>
-                    <GrillaLibros libros={relacionados} onAgregar={agregar} />
+                    <GrillaLibros libros={relacionados} onAgregar={puedeComprar ? agregar : undefined} />
                 </Seccion>
             )}
         </>

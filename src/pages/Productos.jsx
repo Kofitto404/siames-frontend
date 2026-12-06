@@ -5,6 +5,7 @@ import SeccionCatalogo from '../components/molecules/SeccionCatalogo'
 import BarraLateral from '../components/organisms/BarraLateral'
 import GrillaLibros from '../components/organisms/GrillaLibros'
 import { useCarrito } from '../context/CarritoContext'
+import usePuedeComprar from '../hooks/usePuedeComprar'
 import { useCatalogo } from '../context/CatalogoContext'
 import useScrollAlHash from '../hooks/useScrollAlHash'
 
@@ -13,6 +14,7 @@ const JUEGOS = 'juegos-de-mesa'
 export default function Productos() {
     useScrollAlHash()
     const { agregar } = useCarrito()
+    const puedeComprar = usePuedeComprar()
     const { libros, librosPorSeccion, librosPorCategoria, cargando, error } = useCatalogo()
 
     const seccionesLibros = [
@@ -51,7 +53,7 @@ export default function Productos() {
                         <EstadoCarga cargando={cargando} error={error}>
                             {[...seccionesLibros, seccionJuegos].map(({ id, titulo, sub, libros: lista }) => (
                                 <SeccionCatalogo key={id} id={id} titulo={titulo} sub={sub}>
-                                    <GrillaLibros libros={lista} onAgregar={agregar} />
+                                    <GrillaLibros libros={lista} onAgregar={puedeComprar ? agregar : undefined} />
                                 </SeccionCatalogo>
                             ))}
                         </EstadoCarga>

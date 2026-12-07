@@ -5,9 +5,32 @@ import Icono from '../atoms/Icono'
 import CampoFormulario from '../molecules/CampoFormulario'
 import { useSesion } from '../../context/SesionContext'
 import { mensajeError } from '../../api/errores'
-import { esCorreo } from '../../utils/validaciones'
+import {
+    correoPermitido,
+    passwordValida,
+    MENSAJE_PASSWORD,
+    DOMINIOS_PERMITIDOS,
+} from '../../utils/validaciones'
 
 const VACIO = { correo: '', password: '' }
+
+function validar({ correo, password }) {
+    const errores = {}
+
+    const c = correo.trim()
+    if (!c) {
+        errores.correo = 'El correo es obligatorio.'
+    } else if (c.length > 100) {
+        errores.correo = 'El correo no puede superar los 100 caracteres.'
+    } else if (!correoPermitido(c)) {
+        errores.correo = `Solo se permiten correos ${DOMINIOS_PERMITIDOS.join(', ')}.`
+    }
+
+    if (!password) errores.password = 'La contraseña es obligatoria.'
+    else if (!passwordValida(password)) errores.password = MENSAJE_PASSWORD
+
+    return errores
+}
 
 export default function FormLogin({ onExito }) {
     const { iniciarSesion } = useSesion()
@@ -24,9 +47,7 @@ export default function FormLogin({ onExito }) {
 
     const enviar = async (e) => {
         e.preventDefault()
-        const nuevos = {}
-        if (!esCorreo(valores.correo)) nuevos.correo = 'Ingresa un correo válido.'
-        if (!valores.password.trim()) nuevos.password = 'La contraseña es obligatoria.'
+        const nuevos = validar(valores)
         setErrores(nuevos)
         if (Object.keys(nuevos).length > 0) return
 
@@ -55,6 +76,7 @@ export default function FormLogin({ onExito }) {
                     etiqueta="Correo electrónico"
                     type="email"
                     maxLength={100}
+                    placeholder="ejemplo@gmail.com"
                     value={valores.correo}
                     onChange={cambiar('correo')}
                     error={errores.correo}
@@ -64,6 +86,7 @@ export default function FormLogin({ onExito }) {
                     id="loginPassword"
                     etiqueta="Contraseña"
                     type="password"
+                    maxLength={10}
                     value={valores.password}
                     onChange={cambiar('password')}
                     error={errores.password}

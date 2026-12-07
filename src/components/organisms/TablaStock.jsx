@@ -24,9 +24,9 @@ export default function TablaStock({ productos, editable = false, onGuardar }) {
             </td>
           </tr>
         ) : (
-          productos.map(({ id, titulo, stock }) =>
+          productos.map(({ id, titulo, stock, stockCritico }) =>
             editable ? (
-              <FilaStockEditable key={`${id}-${stock}`} id={id} titulo={titulo} stock={stock} onGuardar={onGuardar} />
+              <FilaStockEditable key={`${id}-${stock}`} id={id} titulo={titulo} stock={stock} stockCritico={stockCritico} onGuardar={onGuardar} />
             ) : (
               <tr key={id}>
                 <td className="ps-4 fw-semibold">
@@ -39,7 +39,7 @@ export default function TablaStock({ productos, editable = false, onGuardar }) {
                   {stock} <span className="text-muted small">unidades</span>
                 </td>
                 <td className="text-center pe-4">
-                  <BadgeNivelStock stock={stock} />
+                  <BadgeNivelStock stock={stock} stockCritico={stockCritico} />
                 </td>
               </tr>
             ),

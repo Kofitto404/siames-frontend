@@ -1,4 +1,4 @@
-const limpiar = (rut) => rut.replace(/[.\-\s]/g, '').toUpperCase()
+export const normalizarRut = (rut) => rut.replace(/[.\-\s]/g, '').toUpperCase()
 
 export const calcularDigitoVerificador = (cuerpo) => {
     let suma = 0
@@ -14,7 +14,7 @@ export const calcularDigitoVerificador = (cuerpo) => {
 }
 
 export const rutValido = (rut) => {
-    const coincidencia = limpiar(rut).match(/^(\d{7,8})([0-9K])$/)
+    const coincidencia = normalizarRut(rut).match(/^(\d{6,8})([0-9K])$/)
     if (!coincidencia) return false
     const [, cuerpo, dv] = coincidencia
     return calcularDigitoVerificador(cuerpo) === dv

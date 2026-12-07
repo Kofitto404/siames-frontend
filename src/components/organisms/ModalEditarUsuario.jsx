@@ -4,6 +4,7 @@ import { mensajeError } from '../../api/errores'
 import Boton from '../atoms/Boton'
 import CampoFormulario from '../molecules/CampoFormulario'
 import { ETIQUETAS_ROL, ROLES_EDITABLES } from '../../utils/roles'
+import { passwordValida, MENSAJE_PASSWORD } from '../../utils/validaciones'
 
 // PUT /usuarios/{id} solo actualiza nombre, rol y (opcionalmente) la contraseña.
 // El correo identifica la cuenta y no se puede cambiar.
@@ -27,8 +28,8 @@ export default function ModalEditarUsuario({ usuario, esPropio, onGuardar, onCer
     e.preventDefault()
     const nuevos = {}
     if (!valores.nombre.trim()) nuevos.nombre = 'El nombre es obligatorio.'
-    if (valores.password && (valores.password.length < 6 || valores.password.length > 72)) {
-      nuevos.password = 'La contraseña debe tener entre 6 y 72 caracteres.'
+    if (valores.password && !passwordValida(valores.password)) {
+      nuevos.password = MENSAJE_PASSWORD
     }
     setErrores(nuevos)
     if (Object.keys(nuevos).length > 0) return

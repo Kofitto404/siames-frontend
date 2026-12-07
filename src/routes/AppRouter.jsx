@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router-dom'
 import PlantillaPrincipal from '../components/templates/PlantillaPrincipal'
 import RutaProtegida from '../components/templates/RutaProtegida'
+import RutaComprador from '../components/templates/RutaComprador'
 import PaginaPendiente from '../pages/PaginaPendiente'
 import Home from '../pages/Home'
 import Productos from '../pages/Productos'
@@ -34,14 +35,17 @@ export default function AppRouter() {
         <Route path="/productos" element={<Productos />} />
         <Route path="/productos/:id" element={<DetalleProducto />} />
         <Route path="/categorias" element={<Categorias />} />
-        <Route path="/carrito" element={<Carrito />} />
         <Route path="/contacto" element={<Contacto />} />
         <Route path="/blog" element={<Blog />} />
         <Route path="/blog/:id" element={<DetalleNoticia />} />
         <Route path="/nosotros" element={<Nosotros />} />
         <Route path="/terminos" element={<Terminos />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/pago" element={<Pago />} />
+
+        <Route element={<RutaComprador />}>
+          <Route path="/carrito" element={<Carrito />} />
+          <Route path="/pago" element={<Pago />} />
+        </Route>
 
         <Route element={<RutaProtegida />}>
           <Route path="/mi-cuenta" element={<MiCuenta />} />

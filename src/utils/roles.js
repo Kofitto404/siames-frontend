@@ -12,3 +12,8 @@ export const BADGE_ROL = {
 }
 
 export const ROLES_EDITABLES = ['CLIENTE', 'VENDEDOR', 'ADMIN']
+
+// El VENDEDOR solo consulta productos y órdenes: el backend responde 403 a su
+// POST /boletas, así que no se le muestra nada relacionado con comprar.
+// Un visitante sin sesión (rol undefined) sí arma su carrito: inicia sesión al pagar.
+export const puedeComprar = (rol) => rol !== 'VENDEDOR'

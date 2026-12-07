@@ -6,8 +6,10 @@ export async function login(email, password) {
   return data
 }
 
-export async function registrar({ nombre, email, password }) {
-  const { data } = await api.post('/auth/register', { nombre, email, password })
+// datosRegistro: { run, nombre, apellidos, email, password, fechaNacimiento,
+//                  telefono, region, comuna, direccion }
+export async function registrar(datosRegistro) {
+  const { data } = await api.post('/auth/register', datosRegistro)
   return data
 }
 

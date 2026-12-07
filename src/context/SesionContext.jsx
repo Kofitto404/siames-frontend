@@ -61,8 +61,8 @@ export function SesionProvider({ children }) {
   // POST /auth/register. El backend devuelve un token, así que el usuario
   // queda con la sesión iniciada (siempre con rol CLIENTE).
   const registrarse = useCallback(
-    async ({ nombre, email, password }) => {
-      const datos = await registrar({ nombre, email, password })
+    async (datosRegistro) => {
+      const datos = await registrar(datosRegistro)
       guardar(datos)
       return datos
     },

@@ -5,6 +5,7 @@ import SeccionCatalogo from '../components/molecules/SeccionCatalogo'
 import BarraLateral from '../components/organisms/BarraLateral'
 import GrillaLibros from '../components/organisms/GrillaLibros'
 import { useCarrito } from '../context/CarritoContext'
+import usePuedeComprar from '../hooks/usePuedeComprar'
 import { useCatalogo } from '../context/CatalogoContext'
 import { categorias } from '../data/categorias'
 import useScrollAlHash from '../hooks/useScrollAlHash'
@@ -23,6 +24,7 @@ const grupos = [
 export default function Categorias() {
     useScrollAlHash()
     const { agregar } = useCarrito()
+    const puedeComprar = usePuedeComprar()
     const { librosPorCategoria, librosChilenos, cargando, error } = useCatalogo()
 
     // "Chilenos" no es una categoría de la BD: se arma con la marca de presentación.
@@ -52,7 +54,7 @@ export default function Categorias() {
                             {secciones.map(({ id, titulo, sub, libros }) => (
                                 <SeccionCatalogo key={id} id={id} titulo={titulo} sub={sub}>
                                     {libros.length > 0 ? (
-                                        <GrillaLibros libros={libros} onAgregar={agregar} />
+                                        <GrillaLibros libros={libros} onAgregar={puedeComprar ? agregar : undefined} />
                                     ) : (
                                         <p className="text-muted mb-0">Próximamente nuevos títulos.</p>
                                     )}

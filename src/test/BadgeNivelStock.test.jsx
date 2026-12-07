@@ -4,11 +4,13 @@ import BadgeNivelStock from '../components/molecules/BadgeNivelStock'
 
 describe('BadgeNivelStock', () => {
     it.each([
-        [3, 'Crítico'],
-        [8, 'Bajo'],
-        [20, 'Óptimo'],
-    ])('con stock %i muestra "%s"', (stock, texto) => {
-        render(<BadgeNivelStock stock={stock} />)
+        [3, 5, 'Crítico'],
+        [5, 5, 'Crítico'],
+        [8, 5, 'Óptimo'],
+        [20, 10, 'Óptimo'],
+        [3, null, 'Sin umbral'],
+    ])('con stock %i y umbral %s muestra "%s"', (stock, stockCritico, texto) => {
+        render(<BadgeNivelStock stock={stock} stockCritico={stockCritico} />)
         expect(screen.getByText(texto)).toBeInTheDocument()
     })
 })

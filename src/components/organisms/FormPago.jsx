@@ -40,6 +40,7 @@ export default function FormPago({
                     etiqueta="Dirección de despacho *"
                     as="textarea"
                     rows={2}
+                    maxLength={300}
                     value={direccion}
                     onChange={(e) => onDireccionChange(e.target.value)}
                     error={errorDireccion ? 'La dirección de despacho es obligatoria.' : undefined}

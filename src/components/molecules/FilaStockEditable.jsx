@@ -4,7 +4,7 @@ import Boton from '../atoms/Boton'
 import Icono from '../atoms/Icono'
 import BadgeNivelStock from './BadgeNivelStock'
 
-export default function FilaStockEditable({ id, titulo, stock, onGuardar }) {
+export default function FilaStockEditable({ id, titulo, stock, stockCritico, onGuardar }) {
   const [valor, setValor] = useState(stock)
   const [guardado, setGuardado] = useState(false)
 
@@ -52,7 +52,7 @@ export default function FilaStockEditable({ id, titulo, stock, onGuardar }) {
         </div>
       </td>
       <td className="text-center pe-4">
-        <BadgeNivelStock stock={stock} />
+        <BadgeNivelStock stock={stock} stockCritico={stockCritico} />
       </td>
     </tr>
   )

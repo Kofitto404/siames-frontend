@@ -3,16 +3,13 @@ import { Alert, Col, Form, Row } from 'react-bootstrap'
 import Boton from '../atoms/Boton'
 import Icono from '../atoms/Icono'
 import CampoFormulario from '../molecules/CampoFormulario'
+import SelectorRegionComuna from '../molecules/SelectorRegionComuna'
 import { useSesion } from '../../context/SesionContext'
-import { mensajeError } from '../../api/errores'
-import { REGIONES, comunasDeRegion } from '../../data/regiones'
-import { rutValido } from '../../utils/rut'
 import {
-    correoPermitido,
-    passwordValida,
-    MENSAJE_PASSWORD,
-    DOMINIOS_PERMITIDOS,
-} from '../../utils/validaciones'
+    erroresDesdeBackend,
+    fechaHoy,
+    validarDatosUsuario,
+} from '../../utils/validacionesUsuario'
 
 const inicial = {
     run: '',
@@ -28,62 +25,6 @@ const inicial = {
     direccion: '',
 }
 
-// Los nombres del backend difieren en un caso: "email" se muestra como "correo".
-const CAMPO_BACKEND = {
-    run: 'run',
-    nombre: 'nombre',
-    apellidos: 'apellidos',
-    email: 'correo',
-    password: 'password',
-    fechaNacimiento: 'fechaNacimiento',
-    telefono: 'telefono',
-    region: 'region',
-    comuna: 'comuna',
-    direccion: 'direccion',
-}
-
-const hoy = () => new Date().toISOString().split('T')[0]
-
-function validar(v) {
-    const errores = {}
-
-    const run = v.run.trim().toUpperCase()
-    if (!run) {
-        errores.run = 'El RUN es obligatorio.'
-    } else if (!/^\d{6,8}[0-9K]$/.test(run) || !rutValido(run)) {
-        errores.run = 'RUN inválido. Ingrésalo sin puntos ni guion, con dígito verificador (ej: 19011022K).'
-    }
-
-    if (!v.nombre.trim()) errores.nombre = 'El nombre es obligatorio.'
-    else if (v.nombre.trim().length > 50) errores.nombre = 'El nombre no puede superar los 50 caracteres.'
-
-    if (!v.apellidos.trim()) errores.apellidos = 'Los apellidos son obligatorios.'
-    else if (v.apellidos.trim().length > 100) errores.apellidos = 'Los apellidos no pueden superar los 100 caracteres.'
-
-    if (!correoPermitido(v.correo)) {
-        errores.correo = `El correo es obligatorio y debe pertenecer a ${DOMINIOS_PERMITIDOS.join(', ')}.`
-    } else if (v.correo.trim().length > 100) {
-        errores.correo = 'El correo no puede superar los 100 caracteres.'
-    }
-
-    if (!passwordValida(v.password)) errores.password = MENSAJE_PASSWORD
-    if (v.confirmar === '' || v.confirmar !== v.password) errores.confirmar = 'Las contraseñas no coinciden.'
-
-    if (v.fechaNacimiento && v.fechaNacimiento >= hoy()) {
-        errores.fechaNacimiento = 'La fecha de nacimiento debe ser anterior a hoy.'
-    }
-
-    if (v.telefono.trim().length > 20) errores.telefono = 'El teléfono no puede superar los 20 caracteres.'
-
-    if (!v.region) errores.region = 'Selecciona una región.'
-    if (!v.comuna) errores.comuna = 'Selecciona una comuna.'
-
-    if (!v.direccion.trim()) errores.direccion = 'La dirección es obligatoria.'
-    else if (v.direccion.trim().length > 300) errores.direccion = 'La dirección no puede superar los 300 caracteres.'
-
-    return errores
-}
-
 export default function FormRegistro({ onExito }) {
     const { registrarse } = useSesion()
     const [valores, setValores] = useState(inicial)
@@ -97,17 +38,16 @@ export default function FormRegistro({ onExito }) {
         setErrorGeneral('')
     }
 
-    // Al cambiar de región se reinicia la comuna: depende de la región elegida.
-    const cambiarRegion = (e) => {
-        const region = e.target.value
-        setValores((v) => ({ ...v, region, comuna: '' }))
+    // El selector entrega el par { region, comuna } ya reiniciado si cambió la región.
+    const cambiarUbicacion = ({ region, comuna }) => {
+        setValores((v) => ({ ...v, region, comuna }))
         setErrores((er) => ({ ...er, region: undefined, comuna: undefined }))
         setErrorGeneral('')
     }
 
     const enviar = async (e) => {
         e.preventDefault()
-        const nuevos = validar(valores)
+        const nuevos = validarDatosUsuario(valores)
         setErrores(nuevos)
         if (Object.keys(nuevos).length > 0) return
 
@@ -127,34 +67,14 @@ export default function FormRegistro({ onExito }) {
                 direccion: valores.direccion.trim(),
             })
         } catch (error) {
-            const status = error.response?.status
-            const detalle = error.response?.data?.errors
-
-            if (status === 409) {
-                const mensaje = String(error.response?.data?.message ?? '')
-                if (mensaje.toLowerCase().includes('run')) {
-                    setErrores({ run: 'Este RUN ya se encuentra registrado.' })
-                } else {
-                    setErrores({ correo: 'Este correo electrónico ya se encuentra registrado.' })
-                }
-            } else if (status === 400 && detalle) {
-                // Muestra cada mensaje del backend junto a su campo.
-                const porCampo = {}
-                Object.entries(detalle).forEach(([campoBackend, mensaje]) => {
-                    porCampo[CAMPO_BACKEND[campoBackend] ?? campoBackend] = mensaje
-                })
-                setErrores(porCampo)
-                setErrorGeneral('Revisa los datos ingresados.')
-            } else {
-                setErrorGeneral(mensajeError(error, 'No se pudo crear la cuenta.'))
-            }
+            const resultado = erroresDesdeBackend(error, 'No se pudo crear la cuenta.')
+            setErrores(resultado.errores)
+            setErrorGeneral(resultado.errorGeneral)
             setEnviando(false)
             return
         }
         onExito?.()
     }
-
-    const comunas = comunasDeRegion(valores.region)
 
     return (
         <>
@@ -165,7 +85,7 @@ export default function FormRegistro({ onExito }) {
                     id="registroRun"
                     etiqueta="RUN *"
                     maxLength={9}
-                    placeholder="19011022K (sin puntos ni guion)"
+                    placeholder="123456785 (sin puntos ni guion)"
                     value={valores.run}
                     onChange={(e) => cambiar('run')({ target: { value: e.target.value.toUpperCase() } })}
                     error={errores.run}
@@ -236,7 +156,7 @@ export default function FormRegistro({ onExito }) {
                             id="registroFecha"
                             etiqueta="Fecha de nacimiento (opcional)"
                             type="date"
-                            max={hoy()}
+                            max={fechaHoy()}
                             value={valores.fechaNacimiento}
                             onChange={cambiar('fechaNacimiento')}
                             error={errores.fechaNacimiento}
@@ -256,45 +176,14 @@ export default function FormRegistro({ onExito }) {
                     </Col>
                 </Row>
 
-                <Row>
-                    <Col md={6}>
-                        <Form.Group className="mb-3" controlId="registroRegion">
-                            <Form.Label className="fw-semibold">Región *</Form.Label>
-                            <Form.Select
-                                value={valores.region}
-                                onChange={cambiarRegion}
-                                isInvalid={Boolean(errores.region)}
-                            >
-                                <option value="">-- Selecciona la región --</option>
-                                {REGIONES.map((r) => (
-                                    <option key={r.nombre} value={r.nombre}>
-                                        {r.nombre}
-                                    </option>
-                                ))}
-                            </Form.Select>
-                            <Form.Control.Feedback type="invalid">{errores.region}</Form.Control.Feedback>
-                        </Form.Group>
-                    </Col>
-                    <Col md={6}>
-                        <Form.Group className="mb-3" controlId="registroComuna">
-                            <Form.Label className="fw-semibold">Comuna *</Form.Label>
-                            <Form.Select
-                                value={valores.comuna}
-                                onChange={cambiar('comuna')}
-                                disabled={!valores.region}
-                                isInvalid={Boolean(errores.comuna)}
-                            >
-                                <option value="">-- Selecciona la comuna --</option>
-                                {comunas.map((c) => (
-                                    <option key={c} value={c}>
-                                        {c}
-                                    </option>
-                                ))}
-                            </Form.Select>
-                            <Form.Control.Feedback type="invalid">{errores.comuna}</Form.Control.Feedback>
-                        </Form.Group>
-                    </Col>
-                </Row>
+                <SelectorRegionComuna
+                    idBase="registro"
+                    region={valores.region}
+                    comuna={valores.comuna}
+                    onChange={cambiarUbicacion}
+                    errorRegion={errores.region}
+                    errorComuna={errores.comuna}
+                />
 
                 <CampoFormulario
                     id="registroDireccion"

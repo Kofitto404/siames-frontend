@@ -26,6 +26,7 @@ import GestionStock from '../pages/inventario/GestionStock'
 import NuevoPedido from '../pages/compras/NuevoPedido'
 import SeguimientoProveedores from '../pages/compras/SeguimientoProveedores'
 import MisPedidos from '../pages/cliente/MisPedidos'
+import NuevoUsuario from '../pages/admin/NuevoUsuario'
 
 export default function AppRouter() {
   return (
@@ -58,6 +59,8 @@ export default function AppRouter() {
             <Route path="/panel/admin" element={<Dashboard />} />
             <Route path="/panel/admin/usuarios" element={<GestionUsuarios />} />
             <Route path="/panel/admin/solicitudes" element={<SolicitudesPublicacion />} />
+            <Route path="/panel/admin/usuarios/nuevo" element={<NuevoUsuario />} />
+
           </Route>
 
           <Route element={<RutaProtegida roles={['VENDEDOR']} />}>

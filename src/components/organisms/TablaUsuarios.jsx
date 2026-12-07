@@ -9,6 +9,7 @@ export default function TablaUsuarios({ usuarios, emailActual, onEditar, onElimi
       <thead className="table-light text-muted">
         <tr>
           <th className="ps-4 py-3">ID</th>
+          <th className="py-3">RUN</th>
           <th className="py-3">Nombre</th>
           <th className="py-3">Correo</th>
           <th className="py-3 text-center">Rol</th>
@@ -18,7 +19,7 @@ export default function TablaUsuarios({ usuarios, emailActual, onEditar, onElimi
       <tbody>
         {usuarios.length === 0 ? (
           <tr>
-            <td colSpan={5} className="text-center py-5 text-muted">No hay usuarios registrados.</td>
+            <td colSpan={6} className="text-center py-5 text-muted">No hay usuarios registrados.</td>
           </tr>
         ) : (
           usuarios.map((u) => {
@@ -26,7 +27,8 @@ export default function TablaUsuarios({ usuarios, emailActual, onEditar, onElimi
             return (
               <tr key={u.id}>
                 <td className="ps-4 fw-bold text-muted">#{u.id}</td>
-                <td className="fw-medium">{u.nombre}</td>
+                <td className="text-muted">{u.run ?? '—'}</td>
+                <td className="fw-medium">{[u.nombre, u.apellidos].filter(Boolean).join(' ')}</td>
                 <td>{u.email}</td>
                 <td className="text-center">
                   <span className={`badge ${BADGE_ROL[u.rol] ?? 'bg-secondary'}`}>

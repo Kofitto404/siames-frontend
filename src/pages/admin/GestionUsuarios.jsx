@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Alert } from 'react-bootstrap'
+import { Link, useLocation } from 'react-router-dom'
 import { mensajeError } from '../../api/errores'
 import { usuarioService } from '../../api/usuarioService'
+import Boton from '../../components/atoms/Boton'
+import Icono from '../../components/atoms/Icono'
 import EstadoCarga from '../../components/molecules/EstadoCarga'
 import ModalEditarUsuario from '../../components/organisms/ModalEditarUsuario'
 import TablaUsuarios from '../../components/organisms/TablaUsuarios'
@@ -10,11 +13,16 @@ import { useSesion } from '../../context/SesionContext'
 
 export default function GestionUsuarios() {
   const { usuario: yo } = useSesion()
+  const location = useLocation()
   const [usuarios, setUsuarios] = useState([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
   const [errorAccion, setErrorAccion] = useState('')
   const [editando, setEditando] = useState(null)
+  // Aviso que llega desde la pantalla "Nuevo usuario" tras crear la cuenta.
+  const [mensajeOk, setMensajeOk] = useState(
+    location.state?.creado ? `Usuario ${location.state.creado} creado correctamente.` : '',
+  )
 
   // GET /usuarios (solo ADMIN)
   useEffect(() => {
@@ -39,6 +47,7 @@ export default function GestionUsuarios() {
   const borrar = async (u) => {
     if (!window.confirm(`¿Estás seguro de eliminar permanentemente al usuario ${u.email}?`)) return
     setErrorAccion('')
+    setMensajeOk('')
     try {
       await usuarioService.eliminar(u.id)
       setUsuarios((prev) => prev.filter((x) => x.id !== u.id))
@@ -54,8 +63,20 @@ export default function GestionUsuarios() {
     setEditando(null)
   }
 
+  const botonNuevo = (
+    <Boton as={Link} to="/panel/admin/usuarios/nuevo" size="sm" variant="primary">
+      <Icono nombre="user-plus" className="me-2" />
+      Nuevo usuario
+    </Boton>
+  )
+
   return (
-    <PlantillaPanel titulo="Gestión de usuarios">
+    <PlantillaPanel titulo="Gestión de usuarios" acciones={botonNuevo}>
+      {mensajeOk && (
+        <Alert variant="success" dismissible onClose={() => setMensajeOk('')}>
+          {mensajeOk}
+        </Alert>
+      )}
       {errorAccion && <Alert variant="danger">{errorAccion}</Alert>}
       <EstadoCarga cargando={cargando} error={error}>
         <TablaUsuarios

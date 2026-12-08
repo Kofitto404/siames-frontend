@@ -5,9 +5,19 @@ export const PANELES_POR_ROL = {
       titulo: 'Administración',
       texto: 'Gestiona usuarios, revisa las solicitudes de publicación y consulta el dashboard.',
       enlaces: [
-        { to: '/panel/admin', texto: 'Dashboard' },
         { to: '/panel/admin/usuarios', texto: 'Gestión de usuarios' },
-        { to: '/panel/admin/solicitudes', texto: 'Solicitudes de publicación' },
+        { to: '/panel/admin/reportes', texto: 'Reportes' },
+      ],
+    },
+    {
+      icono: 'book',
+      titulo: 'Catálogo',
+      texto: 'Crea, edita y elimina productos y categorías, y revisa los productos con stock crítico.',
+      enlaces: [
+        { to: '/panel/admin/productos', texto: 'Gestión de productos' },
+        { to: '/panel/admin/productos/nuevo', texto: 'Nuevo producto' },
+        { to: '/panel/admin/categorias', texto: 'Gestión de categorías' },
+        { to: '/panel/admin/productos/criticos', texto: 'Productos críticos' },
       ],
     },
     {

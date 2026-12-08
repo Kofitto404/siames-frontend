@@ -47,6 +47,16 @@ export function SesionProvider({ children }) {
     setSesion(null)
   }, [])
 
+  // Actualiza el nombre mostrado cuando el usuario edita su propio perfil.
+  const actualizarNombre = useCallback((nombre) => {
+    setSesion((actual) => {
+      if (!actual) return actual
+      const nueva = { ...actual, nombre }
+      guardarSesion(nueva)
+      return nueva
+    })
+  }, [])
+
   // POST /auth/login. Si las credenciales fallan, lanza el error de axios
   // para que el formulario muestre el mensaje.
   const iniciarSesion = useCallback(
@@ -129,8 +139,9 @@ export function SesionProvider({ children }) {
       iniciarSesion,
       registrarse,
       cerrarSesion,
+      actualizarNombre,
     }),
-    [usuario, iniciarSesion, registrarse, cerrarSesion],
+    [usuario, iniciarSesion, registrarse, cerrarSesion, actualizarNombre],
   )
 
   return <SesionContext.Provider value={valor}>{children}</SesionContext.Provider>

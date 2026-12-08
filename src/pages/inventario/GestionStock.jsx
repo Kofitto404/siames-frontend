@@ -15,7 +15,7 @@ export default function GestionStock() {
   const termino = busqueda.trim().toLowerCase()
   const productos = libros
     .filter((l) => l.titulo.toLowerCase().includes(termino))
-    .map((l) => ({ id: l.id, titulo: l.titulo, stock: l.stock }))
+    .map((l) => ({ id: l.id, titulo: l.titulo, stock: l.stock, stockCritico: l.stockCritico }))
 
   // PUT /productos/{id}: el stock queda guardado en la base de datos.
   const guardar = async (id, valor) => {

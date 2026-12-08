@@ -7,8 +7,8 @@ import { useSesion } from '../../context/SesionContext'
 import { mensajeError } from '../../api/errores'
 import {
     correoPermitido,
-    passwordValida,
-    MENSAJE_PASSWORD,
+    passwordLoginValida,
+    MENSAJE_PASSWORD_LOGIN,
     DOMINIOS_PERMITIDOS,
 } from '../../utils/validaciones'
 
@@ -27,7 +27,7 @@ function validar({ correo, password }) {
     }
 
     if (!password) errores.password = 'La contraseña es obligatoria.'
-    else if (!passwordValida(password)) errores.password = MENSAJE_PASSWORD
+    else if (!passwordLoginValida(password)) errores.password = MENSAJE_PASSWORD_LOGIN
 
     return errores
 }
@@ -86,7 +86,7 @@ export default function FormLogin({ onExito }) {
                     id="loginPassword"
                     etiqueta="Contraseña"
                     type="password"
-                    maxLength={10}
+                    maxLength={20}
                     value={valores.password}
                     onChange={cambiar('password')}
                     error={errores.password}

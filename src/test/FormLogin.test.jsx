@@ -66,7 +66,7 @@ describe('FormLogin', () => {
         renderizar()
         escribir(/correo electrónico/i, 'no-es-correo')
         enviar()
-        expect(screen.getByText(/correo válido/i)).toBeInTheDocument()
+        expect(screen.getByText(/solo se permiten correos/i)).toBeInTheDocument()
         expect(login).not.toHaveBeenCalled()
     })
 })

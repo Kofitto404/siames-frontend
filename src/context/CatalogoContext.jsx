@@ -1,7 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { categoriaService } from '../api/categoriaService'
 import { productoService } from '../api/productoService'
+import { categorias as categoriasBase } from '../data/categorias'
 import { mensajeError } from '../api/errores'
-import { aCuerpoProducto, aLibro } from '../utils/catalogo'
+import { aCuerpoProducto, aLibro, slugCategoria } from '../utils/catalogo'
 
 const CatalogoContext = createContext(null)
 
@@ -13,6 +15,7 @@ export function useCatalogo() {
 
 export function CatalogoProvider({ children }) {
   const [productos, setProductos] = useState([])
+  const [categoriasApi, setCategoriasApi] = useState(null)
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
 
@@ -26,6 +29,12 @@ export function CatalogoProvider({ children }) {
     } finally {
       setCargando(false)
     }
+    // GET /categorias (público). Si falla se usa la lista base de data/categorias.js.
+    try {
+      setCategoriasApi(await categoriaService.listar())
+    } catch {
+      setCategoriasApi(null)
+    }
   }, [])
 
   useEffect(() => {
@@ -33,6 +42,19 @@ export function CatalogoProvider({ children }) {
   }, [recargar])
 
   const libros = useMemo(() => productos.map(aLibro), [productos])
+
+  // Categorías de la tienda: las de presentación (con imagen) que siguen existiendo en la BD,
+  // más las que el administrador creó. "Chilenos" no es una categoría de la BD: siempre se conserva.
+  const categorias = useMemo(() => {
+    if (!categoriasApi) return categoriasBase
+    const enBd = new Set(categoriasApi.map((c) => slugCategoria(c.nombre)))
+    const base = categoriasBase.filter((c) => c.id === 'chilenos' || enBd.has(c.id))
+    const conocidas = new Set(categoriasBase.map((c) => c.id))
+    const nuevas = categoriasApi
+      .filter((c) => !conocidas.has(slugCategoria(c.nombre)))
+      .map((c) => ({ id: slugCategoria(c.nombre), nombre: c.nombre }))
+    return [...base, ...nuevas]
+  }, [categoriasApi])
 
   const obtenerLibro = useCallback((id) => libros.find((l) => l.id === Number(id)), [libros])
   const librosPorSeccion = useCallback((seccion) => libros.filter((l) => l.seccion === seccion), [libros])
@@ -57,6 +79,7 @@ export function CatalogoProvider({ children }) {
   const valor = useMemo(
     () => ({
       libros,
+      categorias,
       cargando,
       error,
       recargar,
@@ -69,6 +92,7 @@ export function CatalogoProvider({ children }) {
     }),
     [
       libros,
+      categorias,
       cargando,
       error,
       recargar,

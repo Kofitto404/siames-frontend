@@ -7,7 +7,6 @@ import GrillaLibros from '../components/organisms/GrillaLibros'
 import { useCarrito } from '../context/CarritoContext'
 import usePuedeComprar from '../hooks/usePuedeComprar'
 import { useCatalogo } from '../context/CatalogoContext'
-import { categorias } from '../data/categorias'
 import useScrollAlHash from '../hooks/useScrollAlHash'
 
 const ENTRETENCION = 'juegos-de-mesa'
@@ -16,16 +15,16 @@ const esEntretencion = (categoria) => categoria.id === ENTRETENCION
 
 const aEnlace = (categoria) => ({ id: categoria.id, texto: categoria.nombre })
 
-const grupos = [
-    { titulo: 'Libros', enlaces: categorias.filter((c) => !esEntretencion(c)).map(aEnlace) },
-    { titulo: 'Entretención', enlaces: categorias.filter(esEntretencion).map(aEnlace) },
-]
-
 export default function Categorias() {
     useScrollAlHash()
     const { agregar } = useCarrito()
     const puedeComprar = usePuedeComprar()
-    const { librosPorCategoria, librosChilenos, cargando, error } = useCatalogo()
+    const { categorias, librosPorCategoria, librosChilenos, cargando, error } = useCatalogo()
+
+    const grupos = [
+        { titulo: 'Libros', enlaces: categorias.filter((c) => !esEntretencion(c)).map(aEnlace) },
+        { titulo: 'Entretención', enlaces: categorias.filter(esEntretencion).map(aEnlace) },
+    ]
 
     // "Chilenos" no es una categoría de la BD: se arma con la marca de presentación.
     const librosDe = (categoriaId) =>

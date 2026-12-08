@@ -1,4 +1,5 @@
 import { Table } from 'react-bootstrap'
+import { Link } from 'react-router-dom'
 import Boton from '../atoms/Boton'
 import Icono from '../atoms/Icono'
 import { BADGE_ROL, ETIQUETAS_ROL } from '../../utils/roles'
@@ -35,7 +36,18 @@ export default function TablaUsuarios({ usuarios, emailActual, onEditar, onElimi
                     {ETIQUETAS_ROL[u.rol] ?? u.rol}
                   </span>
                 </td>
-                <td className="text-center pe-4">
+                <td className="text-center pe-4 text-nowrap">
+                  <Boton
+                    as={Link}
+                    to={`/panel/admin/usuarios/${u.id}/compras`}
+                    size="sm"
+                    variant="outline-primary"
+                    className="me-1"
+                    aria-label="Historial de compras"
+                    title="Historial de compras"
+                  >
+                    <Icono nombre="clock-rotate-left" />
+                  </Boton>
                   <Boton size="sm" variant="outline-dark" className="me-1" aria-label="Editar" onClick={() => onEditar(u)}>
                     <Icono nombre="pen" />
                   </Boton>

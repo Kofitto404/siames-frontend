@@ -1,4 +1,5 @@
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import Boton from '../components/atoms/Boton'
 import Seccion from '../components/molecules/Seccion'
 import Banner from '../components/organisms/Banner'
 import GrillaCategorias from '../components/organisms/GrillaCategorias'
@@ -31,6 +32,11 @@ export default function Home() {
         {secciones.map(({ clave, titulo, sub, claro }) => (
           <Seccion key={clave} titulo={titulo} sub={sub} claro={claro}>
             <GrillaLibros libros={librosPorSeccion(clave)} onAgregar={puedeComprar ? agregar : undefined} />
+            {clave === 'oferta' && (
+              <div className="text-center mt-4">
+                <Boton as={Link} to="/ofertas">Ver todas las ofertas</Boton>
+              </div>
+            )}
           </Seccion>
         ))}
       </EstadoCarga>

@@ -1,0 +1,21 @@
+/* Al imprimir (o "Guardar como PDF") solo se deja la boleta: sin menú, anuncios ni pie. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .boleta-imprimible,
+  .boleta-imprimible * {
+    visibility: visible;
+  }
+  .boleta-imprimible {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    max-width: 100% !important;
+    box-shadow: none !important;
+  }
+  body {
+    background: #fff !important;
+  }
+}

@@ -1,5 +1,6 @@
-import { Container, Nav, Navbar } from 'react-bootstrap'
-import { Link, NavLink } from 'react-router-dom'
+import { useState } from 'react'
+import { Container, Form, Nav, Navbar } from 'react-bootstrap'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import Boton from '../atoms/Boton'
 import Imagen from '../atoms/Imagen'
 import IconoCarrito from '../molecules/IconoCarrito'
@@ -20,6 +21,15 @@ export default function Encabezado() {
   const { totalItems } = useCarrito()
   const { estaIniciado } = useSesion()
   const puedeComprar = usePuedeComprar()
+  const navigate = useNavigate()
+  const [busqueda, setBusqueda] = useState('')
+
+  // El buscador lleva a /buscar, donde se ven los resultados y se pueden afinar con filtros.
+  const buscar = (e) => {
+    e.preventDefault()
+    const texto = busqueda.trim()
+    navigate(texto ? `/buscar?q=${encodeURIComponent(texto)}` : '/buscar')
+  }
 
   return (
     <Navbar expand="lg" bg="white" data-bs-theme="light" sticky="top" className="shadow-sm" collapseOnSelect>
@@ -44,6 +54,20 @@ export default function Encabezado() {
               </Nav.Link>
             ))}
           </Nav>
+
+          <Form className="d-flex mt-3 mt-lg-0 me-lg-3" role="search" onSubmit={buscar}>
+            <Form.Control
+              type="search"
+              size="sm"
+              placeholder="Buscar productos..."
+              aria-label="Buscar productos"
+              className="me-2"
+              style={{ minWidth: 160 }}
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+            />
+            <Boton type="submit" size="sm" variant="outline-primary">Buscar</Boton>
+          </Form>
 
           <div className="d-flex align-items-center gap-3 mt-3 mt-lg-0">
             {puedeComprar && <IconoCarrito cantidad={totalItems} />}

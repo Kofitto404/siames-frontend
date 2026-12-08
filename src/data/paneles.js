@@ -5,11 +5,8 @@ export const PANELES_POR_ROL = {
       titulo: 'Administración',
       texto: 'Gestiona usuarios, revisa las solicitudes de publicación y consulta el dashboard.',
       enlaces: [
-        { to: '/panel/admin', texto: 'Dashboard' },
         { to: '/panel/admin/usuarios', texto: 'Gestión de usuarios' },
-        { to: '/panel/admin/solicitudes', texto: 'Solicitudes de publicación' },
         { to: '/panel/admin/reportes', texto: 'Reportes' },
-        { to: '/panel/admin/perfil', texto: 'Mi perfil' },
       ],
     },
     {

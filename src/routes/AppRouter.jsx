@@ -6,6 +6,7 @@ import PaginaPendiente from '../pages/PaginaPendiente'
 import Home from '../pages/Home'
 import Productos from '../pages/Productos'
 import DetalleProducto from '../pages/DetalleProducto'
+import Busqueda from '../pages/Busqueda'
 import Categorias from '../pages/Categorias'
 import Carrito from '../pages/Carrito'
 import Login from '../pages/Login'
@@ -19,9 +20,7 @@ import DetalleNoticia from '../pages/DetalleNoticia'
 import Nosotros from '../pages/Nosotros'
 import Terminos from '../pages/Terminos'
 import MiCuenta from '../pages/MiCuenta'
-import Dashboard from '../pages/admin/Dashboard'
 import GestionUsuarios from '../pages/admin/GestionUsuarios'
-import SolicitudesPublicacion from '../pages/admin/SolicitudesPublicacion'
 import ConsultarStock from '../pages/vendedor/ConsultarStock'
 import ListaOrdenes from '../pages/vendedor/ListaOrdenes'
 import DetalleOrden from '../pages/vendedor/DetalleOrden'
@@ -46,6 +45,7 @@ export default function AppRouter() {
         <Route path="/productos" element={<Productos />} />
         <Route path="/productos/:id" element={<DetalleProducto />} />
         <Route path="/ofertas" element={<Ofertas />} />
+        <Route path="/buscar" element={<Busqueda />} />
         <Route path="/categorias" element={<Categorias />} />
         <Route path="/contacto" element={<Contacto />} />
         <Route path="/blog" element={<Blog />} />
@@ -69,9 +69,7 @@ export default function AppRouter() {
           </Route>
 
           <Route element={<RutaProtegida roles={['ADMIN']} />}>
-            <Route path="/panel/admin" element={<Dashboard />} />
             <Route path="/panel/admin/usuarios" element={<GestionUsuarios />} />
-            <Route path="/panel/admin/solicitudes" element={<SolicitudesPublicacion />} />
             <Route path="/panel/admin/usuarios/nuevo" element={<NuevoUsuario />} />
             <Route path="/panel/admin/usuarios/:id/compras" element={<HistorialCompras />} />
             <Route path="/panel/admin/productos" element={<GestionProductos />} />

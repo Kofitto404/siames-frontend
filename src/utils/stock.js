@@ -17,3 +17,9 @@ export const nivelStock = (stock, stockCritico) => {
   }
   return { texto: 'Óptimo', clase: 'bg-success', alerta: false }
 }
+
+// Productos cuyo stock es igual o inferior a su umbral crítico, del más urgente al menos.
+export const productosCriticos = (productos) =>
+  productos
+    .filter((p) => esStockCritico(p.stock, p.stockCritico))
+    .sort((a, b) => a.stock - b.stock || a.titulo.localeCompare(b.titulo))

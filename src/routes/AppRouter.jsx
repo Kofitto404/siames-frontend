@@ -9,7 +9,10 @@ import DetalleProducto from '../pages/DetalleProducto'
 import Categorias from '../pages/Categorias'
 import Carrito from '../pages/Carrito'
 import Login from '../pages/Login'
+import Ofertas from '../pages/Ofertas'
 import Pago from '../pages/Pago'
+import PagoExitoso from '../pages/PagoExitoso'
+import PagoFallido from '../pages/PagoFallido'
 import Contacto from '../pages/Contacto'
 import Blog from '../pages/Blog'
 import DetalleNoticia from '../pages/DetalleNoticia'
@@ -27,6 +30,13 @@ import NuevoPedido from '../pages/compras/NuevoPedido'
 import SeguimientoProveedores from '../pages/compras/SeguimientoProveedores'
 import MisPedidos from '../pages/cliente/MisPedidos'
 import NuevoUsuario from '../pages/admin/NuevoUsuario'
+import GestionProductos from '../pages/admin/GestionProductos'
+import PaginaProducto from '../pages/admin/PaginaProducto'
+import ProductosCriticos from '../pages/admin/ProductosCriticos'
+import GestionCategorias from '../pages/admin/GestionCategorias'
+import HistorialCompras from '../pages/admin/HistorialCompras'
+import Reportes from '../pages/admin/Reportes'
+import PerfilAdmin from '../pages/admin/PerfilAdmin'
 
 export default function AppRouter() {
   return (
@@ -35,6 +45,7 @@ export default function AppRouter() {
         <Route path="/" element={<Home />} />
         <Route path="/productos" element={<Productos />} />
         <Route path="/productos/:id" element={<DetalleProducto />} />
+        <Route path="/ofertas" element={<Ofertas />} />
         <Route path="/categorias" element={<Categorias />} />
         <Route path="/contacto" element={<Contacto />} />
         <Route path="/blog" element={<Blog />} />
@@ -46,6 +57,8 @@ export default function AppRouter() {
         <Route element={<RutaComprador />}>
           <Route path="/carrito" element={<Carrito />} />
           <Route path="/pago" element={<Pago />} />
+          <Route path="/pago/exito" element={<PagoExitoso />} />
+          <Route path="/pago/error" element={<PagoFallido />} />
         </Route>
 
         <Route element={<RutaProtegida />}>
@@ -60,6 +73,14 @@ export default function AppRouter() {
             <Route path="/panel/admin/usuarios" element={<GestionUsuarios />} />
             <Route path="/panel/admin/solicitudes" element={<SolicitudesPublicacion />} />
             <Route path="/panel/admin/usuarios/nuevo" element={<NuevoUsuario />} />
+            <Route path="/panel/admin/usuarios/:id/compras" element={<HistorialCompras />} />
+            <Route path="/panel/admin/productos" element={<GestionProductos />} />
+            <Route path="/panel/admin/productos/nuevo" element={<PaginaProducto />} />
+            <Route path="/panel/admin/productos/criticos" element={<ProductosCriticos />} />
+            <Route path="/panel/admin/productos/:id/editar" element={<PaginaProducto />} />
+            <Route path="/panel/admin/categorias" element={<GestionCategorias />} />
+            <Route path="/panel/admin/reportes" element={<Reportes />} />
+            <Route path="/panel/admin/perfil" element={<PerfilAdmin />} />
 
           </Route>
 

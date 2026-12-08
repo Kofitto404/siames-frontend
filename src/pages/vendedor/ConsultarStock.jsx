@@ -13,7 +13,7 @@ export default function ConsultarStock() {
   const termino = busqueda.trim().toLowerCase()
   const productos = libros
     .filter((l) => l.titulo.toLowerCase().includes(termino))
-    .map((l) => ({ id: l.id, titulo: l.titulo, stock: l.stock }))
+    .map((l) => ({ id: l.id, titulo: l.titulo, stock: l.stock, stockCritico: l.stockCritico }))
 
   return (
     <PlantillaPanel titulo="Consultar stock">

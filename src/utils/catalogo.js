@@ -60,3 +60,6 @@ export const aCuerpoProducto = (producto, cambios = {}) => ({
   categoria: { id: producto.categoria.id },
   ...cambios,
 })
+
+// Una oferta es un libro marcado en la sección "oferta" o con un precio anterior mayor al actual.
+export const esOferta = (libro) => libro.seccion === 'oferta' || Boolean(libro.precioAntes)

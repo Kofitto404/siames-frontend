@@ -11,6 +11,7 @@ const enlaces = [
   { to: '/', texto: 'Inicio', end: true },
   { to: '/productos', texto: 'Productos' },
   { to: '/categorias', texto: 'Categorías' },
+  { to: '/ofertas', texto: 'Ofertas' },
   { to: '/contacto', texto: 'Contacto' },
   { to: '/blog', texto: 'Blog' },
 ]
